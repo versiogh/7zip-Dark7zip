@@ -34,11 +34,65 @@ LONG g_DllRefCount = 0;
 static const UINT kSevenZipStartMenuID = kMenuCmdID_Plugin_Start;
 static const UINT kSystemStartMenuID = kMenuCmdID_Plugin_Start + 400;
 
-// Keeps the Shell Properties dialog above 7zFM when Always on Top is enabled.
-// The dialog is promoted to TOPMOST itself; the main window remains unchanged.
+// Keeps the Shell Properties dialog accessible when 7zFM is TOPMOST.
 static HWINEVENTHOOK g_PropertiesWinEventHook = NULL;
 static HWND g_PropertiesDialogHwnd = NULL;
 static bool g_WaitingForPropertiesDialog = false;
+
+static bool RectanglesOverlap(const RECT &a, const RECT &b)
+{
+  return a.left < b.right && a.right > b.left &&
+      a.top < b.bottom && a.bottom > b.top;
+}
+
+static void PositionPropertiesOutsideMainWindow(HWND dialog)
+{
+  if (!::IsWindow(dialog) || !::IsWindow(g_HWND))
+    return;
+
+  RECT mainRect, dialogRect;
+  if (!::GetWindowRect(g_HWND, &mainRect) ||
+      !::GetWindowRect(dialog, &dialogRect))
+    return;
+
+  const int width = dialogRect.right - dialogRect.left;
+  const int height = dialogRect.bottom - dialogRect.top;
+  if (width <= 0 || height <= 0)
+    return;
+
+  MONITORINFO monitorInfo;
+  monitorInfo.cbSize = sizeof(monitorInfo);
+  HMONITOR monitor = ::MonitorFromWindow(g_HWND, MONITOR_DEFAULTTONEAREST);
+  if (!monitor || !::GetMonitorInfo(monitor, &monitorInfo))
+    return;
+
+  const RECT work = monitorInfo.rcWork;
+  RECT candidates[4] =
+  {
+    { mainRect.right, mainRect.top, mainRect.right + width, mainRect.top + height },
+    { mainRect.left - width, mainRect.top, mainRect.left, mainRect.top + height },
+    { mainRect.left, mainRect.bottom, mainRect.left + width, mainRect.bottom + height },
+    { mainRect.left, mainRect.top - height, mainRect.left + width, mainRect.top }
+  };
+
+  for (unsigned i = 0; i < Z7_ARRAY_SIZE(candidates); ++i)
+  {
+    const RECT &r = candidates[i];
+    if (r.left >= work.left && r.top >= work.top &&
+        r.right <= work.right && r.bottom <= work.bottom &&
+        !RectanglesOverlap(r, mainRect))
+    {
+      ::SetWindowPos(dialog, HWND_TOPMOST, r.left, r.top, 0, 0,
+          SWP_NOSIZE | SWP_NOACTIVATE);
+      return;
+    }
+  }
+
+  // If no fully visible non-overlapping position exists, leave the Shell's
+  // chosen position intact rather than forcing the dialog off-screen.
+  ::SetWindowPos(dialog, HWND_TOPMOST, 0, 0, 0, 0,
+      SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+}
 
 static void CALLBACK PropertiesDialogWinEventProc(
     HWINEVENTHOOK, DWORD event, HWND hwnd, LONG idObject, LONG,
@@ -57,9 +111,8 @@ static void CALLBACK PropertiesDialogWinEventProc(
 
     g_PropertiesDialogHwnd = hwnd;
 
-    // Keep the Properties dialog above the TOPMOST 7zFM window.
-    ::SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,
-        SWP_NOMOVE | SWP_NOSIZE);
+    // Move the dialog to a free edge of the monitor, outside 7zFM.
+    PositionPropertiesOutsideMainWindow(hwnd);
     ::SetForegroundWindow(hwnd);
     return;
   }
