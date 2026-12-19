@@ -289,7 +289,7 @@ public:
   void SaveToolbarChanges();
   void SetToolbarIconStyle(int style)
   {
-    if (style < 0 || style > 4 || ToolbarIconStyle == style)
+    if (style < 0 || style > 5 || ToolbarIconStyle == style)
       return;
     ToolbarIconStyle = style;
     SaveToolbarIconStyle((UInt32)style);

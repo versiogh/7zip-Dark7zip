@@ -19,6 +19,8 @@ void ReadReg_VerCtrlPath(UString &path);
 
 UInt32 ReadListZoom();
 void SaveListZoom(UInt32 zoom);
+UInt32 ReadToolbarIconStyle();
+void SaveToolbarIconStyle(UInt32 style);
 
 bool ReadAlwaysOnTop();
 void SaveAlwaysOnTop(bool enabled);

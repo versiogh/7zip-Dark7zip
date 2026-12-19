@@ -222,14 +222,29 @@ static HBITMAP LoadToolbarStyleBitmap(int iconStyle, bool largeButtons)
     case 2: resID = largeButtons ? IDB_TOOLBAR_MODERN2_48 : IDB_TOOLBAR_MODERN2_24; break;
     case 3: resID = largeButtons ? IDB_TOOLBAR_MODERN3_48 : IDB_TOOLBAR_MODERN3_24; break;
     case 4: resID = largeButtons ? IDB_TOOLBAR_MODERN4_48 : IDB_TOOLBAR_MODERN4_24; break;
+    case 5: return NULL; // Dark7zip icons are added individually below.
     default: return NULL;
   }
   return (HBITMAP)::LoadImage(g_hInstance, MAKEINTRESOURCE(resID),
       IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
 }
 
-static int GetToolbarStyleImageIndex(int commandID)
+static int GetToolbarStyleImageIndex(int commandID, int iconStyle)
 {
+  if (iconStyle == 5)
+  {
+    switch (commandID)
+    {
+      case kMenuCmdID_Toolbar_Add: return 0;
+      case kMenuCmdID_Toolbar_Extract: return 1;
+      case kMenuCmdID_Toolbar_Test: return 2;
+      case IDM_COPY_TO: return 3;
+      case IDM_MOVE_TO: return 4;
+      case IDM_DELETE: return 5;
+      case IDM_PROPERTIES: return 6;
+      default: return -1;
+    }
+  }
   switch (commandID)
   {
     case kMenuCmdID_Toolbar_Add: return 0;
@@ -240,6 +255,29 @@ static int GetToolbarStyleImageIndex(int commandID)
     case IDM_COPY_TO: return 9;
     case IDM_MOVE_TO: return 10;
     default: return -1;
+  }
+}
+
+static void AddDark7zipToolbarImages(NControl::CImageList &imageList, bool largeButtons)
+{
+  const UINT ids[] =
+  {
+    largeButtons ? IDB_ADD : IDB_ADD2,
+    largeButtons ? IDB_EXTRACT : IDB_EXTRACT2,
+    largeButtons ? IDB_TEST : IDB_TEST2,
+    largeButtons ? IDB_COPY : IDB_COPY2,
+    largeButtons ? IDB_MOVE : IDB_MOVE2,
+    largeButtons ? IDB_DELETE : IDB_DELETE2,
+    largeButtons ? IDB_INFO : IDB_INFO2
+  };
+  for (unsigned i = 0; i < Z7_ARRAY_SIZE(ids); ++i)
+  {
+    HBITMAP bitmap = ::LoadBitmap(g_hInstance, MAKEINTRESOURCE(ids[i]));
+    if (bitmap)
+    {
+      imageList.Add(bitmap);
+      ::DeleteObject(bitmap);
+    }
   }
 }
 
@@ -268,10 +306,12 @@ static void CreateToolbar(HWND parent,
   toolBar.ButtonStructSize();
 
   const unsigned imageSize = largeButtons ? 48 : 24;
-  const unsigned imageHeight = (iconStyle == 0 && largeButtons) ? 36 : imageSize;
+  const unsigned imageHeight = ((iconStyle == 0 || iconStyle == 5) && largeButtons) ? 36 : imageSize;
   imageList.Create((int)imageSize, (int)imageHeight,
       iconStyle == 0 ? ILC_MASK | ILC_COLOR32 : ILC_COLOR32, 0, 0);
-  if (iconStyle != 0)
+  if (iconStyle == 5)
+    AddDark7zipToolbarImages(imageList, largeButtons);
+  else if (iconStyle != 0)
   {
     HBITMAP strip = LoadToolbarStyleBitmap(iconStyle, largeButtons);
     if (strip)
@@ -349,7 +389,7 @@ static void AddButton(
 
   if (iconStyle != 0)
   {
-    const int imageIndex = GetToolbarStyleImageIndex(butInfo.CommandID);
+    const int imageIndex = GetToolbarStyleImageIndex(butInfo.CommandID, iconStyle);
     but.iBitmap = imageIndex >= 0 ? imageIndex : 0;
   }
   else

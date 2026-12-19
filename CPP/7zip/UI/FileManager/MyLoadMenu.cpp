@@ -438,6 +438,7 @@ void OnMenuActivating(HWND /* hWnd */, HMENU hMenu, int position)
     menu.CheckItemByID(IDM_VIEW_TOOLBARS_ICON_MODERN2, g_App.ToolbarIconStyle == 2);
     menu.CheckItemByID(IDM_VIEW_TOOLBARS_ICON_MODERN3, g_App.ToolbarIconStyle == 3);
     menu.CheckItemByID(IDM_VIEW_TOOLBARS_ICON_MODERN4, g_App.ToolbarIconStyle == 4);
+    menu.CheckItemByID(IDM_VIEW_TOOLBARS_ICON_DARK7ZIP, g_App.ToolbarIconStyle == 5);
     menu.CheckItemByID(IDM_VIEW_AUTO_REFRESH, g_App.Get_AutoRefresh_Mode());
     menu.CheckItemByID(IDM_VIEW_ALWAYS_ON_TOP, g_App.AlwaysOnTop);
     menu.CheckItemByID(IDM_VIEW_PARENT_FOLDER_STRIP, g_App.ParentFolderStripEnabled);
@@ -919,6 +920,7 @@ bool OnMenuCommand(HWND hWnd, unsigned id)
     case IDM_VIEW_TOOLBARS_ICON_MODERN2:      g_App.SetToolbarIconStyle(2); break;
     case IDM_VIEW_TOOLBARS_ICON_MODERN3:      g_App.SetToolbarIconStyle(3); break;
     case IDM_VIEW_TOOLBARS_ICON_MODERN4:      g_App.SetToolbarIconStyle(4); break;
+    case IDM_VIEW_TOOLBARS_ICON_DARK7ZIP:     g_App.SetToolbarIconStyle(5); break;
 
     case IDM_VIEW_TIME_UTC:
       g_Timestamp_Show_UTC = !g_Timestamp_Show_UTC;

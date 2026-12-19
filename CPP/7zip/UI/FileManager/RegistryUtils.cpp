@@ -87,6 +87,24 @@ UInt32 ReadListZoom()
   return IsSupportedListZoom(zoom) ? zoom : 100;
 }
 
+UInt32 ReadToolbarIconStyle()
+{
+  CKey key;
+  UInt32 style = 5; // Dark7zip is the default when no preference has been saved.
+  if (key.Open(HKEY_CURRENT_USER, kCU_FMPath, KEY_READ) == ERROR_SUCCESS)
+    key.GetValue_UInt32_IfOk(TEXT("ToolbarIconStyle"), style);
+  return style <= 5 ? style : 5;
+}
+
+void SaveToolbarIconStyle(UInt32 style)
+{
+  if (style > 5)
+    style = 5;
+  CKey key;
+  if (key.Create(HKEY_CURRENT_USER, kCU_FMPath) == ERROR_SUCCESS)
+    key.SetValue(TEXT("ToolbarIconStyle"), style);
+}
+
 void SaveListZoom(UInt32 zoom)
 {
   if (!IsSupportedListZoom(zoom))

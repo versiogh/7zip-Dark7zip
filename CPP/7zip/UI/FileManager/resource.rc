@@ -126,6 +126,7 @@ BEGIN
       MENUITEM "Modern 2 Icons",             IDM_VIEW_TOOLBARS_ICON_MODERN2
       MENUITEM "Modern 3 Icons",             IDM_VIEW_TOOLBARS_ICON_MODERN3
       MENUITEM "Modern 4 Icons",             IDM_VIEW_TOOLBARS_ICON_MODERN4
+      MENUITEM "Dark7zip Icons",             IDM_VIEW_TOOLBARS_ICON_DARK7ZIP
     END
     MENUITEM "Open Root Folder\t\\",        IDM_OPEN_ROOT_FOLDER
     MENUITEM "Up One Level\tBackspace",     IDM_OPEN_PARENT_FOLDER
