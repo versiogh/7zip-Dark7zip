@@ -914,7 +914,7 @@ void CPanel::SetListZoom(UInt32 zoom)
   if (!::IsWindow(list))
     return;
 
-  HWND header = ::ListView_GetHeader(list);
+  HWND header = ListView_GetHeader(list);
   if (!_listZoomFontsInitialized)
   {
     _listZoomBaseFont = (HFONT)::SendMessage(list, WM_GETFONT, 0, 0);
@@ -965,7 +965,7 @@ void CPanel::ClearListZoomFonts()
   if (::IsWindow(list))
   {
     ::SendMessage(list, WM_SETFONT, (WPARAM)_listZoomBaseFont, TRUE);
-    HWND header = ::ListView_GetHeader(list);
+    HWND header = ListView_GetHeader(list);
     if (::IsWindow(header))
       ::SendMessage(header, WM_SETFONT, (WPARAM)_headerZoomBaseFont, TRUE);
   }
