@@ -146,6 +146,15 @@ void CApp::SetAlwaysOnTop(bool enabled)
         0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 }
 
+void CApp::SetParentFolderStripEnabled(bool enabled)
+{
+  ParentFolderStripEnabled = enabled;
+  SaveParentFolderStrip(enabled);
+  for (unsigned i = 0; i < kNumPanelsMax; ++i)
+    if (Panels[i].PanelCreated)
+      Panels[i].SetParentFolderStripEnabled(enabled);
+}
+
 void CApp::SetListZoom(UInt32 zoom)
 {
   SaveListZoom(zoom);
