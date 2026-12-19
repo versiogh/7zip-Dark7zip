@@ -63,6 +63,23 @@ static UInt32 GetAdjacentListZoom(UInt32 current, bool zoomIn)
   return 100;
 }
 
+static LRESULT CALLBACK ZoomButtonSubclassProc(
+    HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam,
+    UINT_PTR subclassId, DWORD_PTR zoomInData)
+{
+  const LRESULT result = ::DefSubclassProc(hwnd, message, wParam, lParam);
+  if (message == WM_LBUTTONUP)
+  {
+    const UInt32 currentZoom = g_App.GetListZoom();
+    const UInt32 nextZoom = GetAdjacentListZoom(currentZoom, zoomInData != 0);
+    if (nextZoom != currentZoom)
+      g_App.SetListZoom(nextZoom);
+  }
+  if (message == WM_NCDESTROY)
+    ::RemoveWindowSubclass(hwnd, ZoomButtonSubclassProc, subclassId);
+  return result;
+}
+
 static DWORD kStyles[4] = { LVS_ICON, LVS_SMALLICON, LVS_LIST, LVS_REPORT };
 
 static HFONT CreateListZoomFont(HFONT baseFont, UInt32 zoom)
@@ -636,7 +653,7 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
   const int sizes[] = {220, 320, 420, -60, -1};
   _statusBar.SetParts(5, sizes);
 
-  _zoomOutButton = ::CreateWindowExW(0, L"BUTTON", L"−",
+  _zoomOutButton = ::CreateWindowExW(0, L"BUTTON", L"-",
       WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
       0, 0, kZoomButtonWidth, 20, (HWND)*this,
       (HMENU)(UINT_PTR)(_baseID + kZoomOutButtonOffset), g_hInstance, NULL);
@@ -644,6 +661,11 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
       WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
       0, 0, kZoomButtonWidth, 20, (HWND)*this,
       (HMENU)(UINT_PTR)(_baseID + kZoomInButtonOffset), g_hInstance, NULL);
+
+  if (::IsWindow(_zoomOutButton))
+    ::SetWindowSubclass(_zoomOutButton, ZoomButtonSubclassProc, 1, 0);
+  if (::IsWindow(_zoomInButton))
+    ::SetWindowSubclass(_zoomInButton, ZoomButtonSubclassProc, 1, 1);
 
   /*
   RECT rect;
@@ -800,18 +822,6 @@ bool CPanel::OnNotify(UINT /* controlID */, LPNMHDR header, LRESULT &result)
 
 bool CPanel::OnCommand(unsigned code, unsigned itemID, LPARAM lParam, LRESULT &result)
 {
-  if (code == BN_CLICKED && (itemID == _baseID + kZoomOutButtonOffset
-      || itemID == _baseID + kZoomInButtonOffset))
-  {
-    const UInt32 currentZoom = g_App.GetListZoom();
-    const UInt32 nextZoom = GetAdjacentListZoom(currentZoom,
-        itemID == _baseID + kZoomInButtonOffset);
-    if (nextZoom != currentZoom)
-      g_App.SetListZoom(nextZoom);
-    result = 0;
-    return true;
-  }
-
   if (itemID == kParentFolderID)
   {
     OpenParentFolder();
