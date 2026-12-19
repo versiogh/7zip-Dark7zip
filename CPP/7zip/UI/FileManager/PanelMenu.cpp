@@ -607,7 +607,7 @@ HRESULT CPanel::CreateShellContextMenu(
 
   ODS("==== CPanel::CreateShellContextMenu pidls END");
   // Get IContextMenu for items
-  RINOK(parentFolder->GetUIObjectOf(GetParent(),
+  RINOK(parentFolder->GetUIObjectOf(g_HWND ? g_HWND : GetParent(),
       pidls.items.Size(), (LPCITEMIDLIST *)(void *)pidls.items.ConstData(),
       IID_IContextMenu, NULL, (void**)&systemContextMenu))
   ODS("==== CPanel::CreateShellContextMenu GetUIObjectOf finished");
