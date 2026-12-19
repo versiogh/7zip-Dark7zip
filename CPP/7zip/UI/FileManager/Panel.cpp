@@ -5,6 +5,7 @@
 #include <windowsx.h>
 #include <shellapi.h>
 #include <cstdlib>
+#include <cwchar>
 #include <string>
 
 #include "../../../Common/IntToString.h"
