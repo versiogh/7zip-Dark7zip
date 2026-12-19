@@ -63,6 +63,7 @@ public:
   // bool ShowDeletedFiles;
   unsigned NumPanels;
   unsigned LastFocusedPanel;
+  UInt32 ListZoomPercent;
 
   bool ShowStandardToolbar;
   bool ShowArchiveToolbar;
@@ -91,7 +92,8 @@ public:
     _window(NULL),
     AutoRefresh_Mode(true),
     NumPanels(2),
-    LastFocusedPanel(0)
+    LastFocusedPanel(0),
+    ListZoomPercent(100)
   {
     SetPanels_AutoRefresh_Mode();
   }
@@ -194,6 +196,8 @@ public:
   */
 
   void SetListSettings();
+  void SetListZoom(UInt32 zoom);
+  UInt32 GetListZoom() const { return ListZoomPercent; }
   HRESULT SwitchOnOffOnePanel();
   
   CIntVector _timestampLevels;
