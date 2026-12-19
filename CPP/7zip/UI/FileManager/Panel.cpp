@@ -244,6 +244,20 @@ LRESULT CPanel::OnMessage(UINT message, WPARAM wParam, LPARAM lParam)
 
 LRESULT CMyListView::OnMessage(UINT message, WPARAM wParam, LPARAM lParam)
 {
+  if (message == WM_LBUTTONDBLCLK)
+  {
+    LVHITTESTINFO hitInfo;
+    memset(&hitInfo, 0, sizeof(hitInfo));
+    hitInfo.pt.x = GET_X_LPARAM(lParam);
+    hitInfo.pt.y = GET_Y_LPARAM(lParam);
+    ::SendMessage(*this, LVM_HITTEST, 0, (LPARAM)&hitInfo);
+    if (hitInfo.flags & LVHT_NOWHERE)
+    {
+      _panel->OpenParentFolder();
+      return 0;
+    }
+  }
+
   if (message == WM_MOUSEWHEEL && (GET_KEYSTATE_WPARAM(wParam) & MK_CONTROL))
   {
     const int wheelDelta = GET_WHEEL_DELTA_WPARAM(wParam);
