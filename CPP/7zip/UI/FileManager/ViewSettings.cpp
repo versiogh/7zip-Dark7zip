@@ -23,7 +23,6 @@ static LPCTSTR const kCulumnsKeyName = REG_PATH_FM TEXT(STRING_PATH_SEPARATOR) T
 static LPCTSTR const kPositionValueName = TEXT("Position");
 static LPCTSTR const kPanelsInfoValueName = TEXT("Panels");
 static LPCTSTR const kToolbars = TEXT("Toolbars");
-static LPCTSTR const kToolbarIconStyle = TEXT("ToolbarIconStyle");
 
 static LPCWSTR const kPanelPathValueName = L"PanelPath";
 
@@ -224,19 +223,6 @@ UInt32 ReadToolbarsMask()
   if (!ReadUi32Val(kToolbars, mask))
     return kDefaultToolbarMask;
   return mask;
-}
-
-void SaveToolbarIconStyle(UInt32 style)
-{
-  SaveUi32Val(kToolbarIconStyle, style);
-}
-
-UInt32 ReadToolbarIconStyle()
-{
-  UInt32 style;
-  if (!ReadUi32Val(kToolbarIconStyle, style) || style > 4)
-    return 0;
-  return style;
 }
 
 
