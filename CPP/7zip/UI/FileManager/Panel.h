@@ -377,6 +377,13 @@ private:
 
   CAppState *_appState;
 
+  HFONT _listZoomBaseFont;
+  HFONT _headerZoomBaseFont;
+  HFONT _listZoomFont;
+  HFONT _headerZoomFont;
+  bool _listZoomFontsInitialized;
+  UInt32 _listZoomPercent;
+
   virtual bool OnCommand(unsigned code, unsigned itemID, LPARAM lParam, LRESULT &result) Z7_override;
   virtual LRESULT OnMessage(UINT message, WPARAM wParam, LPARAM lParam) Z7_override;
   virtual bool OnCreate(CREATESTRUCT *createStruct) Z7_override;
@@ -623,6 +630,12 @@ public:
       _listViewMode(3),
       _xSize(300),
       _startGroupSelect(0),
+      _listZoomBaseFont(NULL),
+      _headerZoomBaseFont(NULL),
+      _listZoomFont(NULL),
+      _headerZoomFont(NULL),
+      _listZoomFontsInitialized(false),
+      _listZoomPercent(0),
       m_DropHighlighted_SelectionIndex(-1)
   {}
 
@@ -903,6 +916,8 @@ public:
   void ChangeComment();
 
   void SetListViewMode(UInt32 index);
+  void SetListZoom(UInt32 zoom);
+  void ClearListZoomFonts();
   UInt32 GetListViewMode() const { return _listViewMode; }
   PROPID GetSortID() const { return _sortID; }
 
