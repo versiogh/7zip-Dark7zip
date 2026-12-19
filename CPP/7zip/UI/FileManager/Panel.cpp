@@ -1093,13 +1093,18 @@ void CPanel::SetListViewMode(UInt32 index)
   // DWORD tickCount1 = GetTickCount();
   if ((oldStyle & LVS_TYPEMASK) != (LONG_PTR)newStyle)
   {
-    _listView.SetStyle((oldStyle & ~(LONG_PTR)(DWORD)LVS_TYPEMASK) | (LONG_PTR)newStyle);
-    if (_listZoomFontsInitialized)
-    {
-      const UInt32 zoom = _listZoomPercent;
+    // Restore the original fonts before changing the view style. Switching
+    // between icon and details views can recreate the header control; clearing
+    // zoom fonts afterward may apply a stale header font to the new control.
+    const bool reapplyZoom = _listZoomFontsInitialized;
+    const UInt32 zoom = _listZoomPercent;
+    if (reapplyZoom)
       ClearListZoomFonts();
+
+    _listView.SetStyle((oldStyle & ~(LONG_PTR)(DWORD)LVS_TYPEMASK) | (LONG_PTR)newStyle);
+
+    if (reapplyZoom)
       SetListZoom(zoom);
-    }
   }
   // RefreshListCtrlSaveFocused();
   /*
