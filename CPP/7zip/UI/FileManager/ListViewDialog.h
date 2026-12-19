@@ -23,6 +23,7 @@ public:
   UString Title;
   
   bool SelectFirst;
+  bool EnterIsOK;
   bool DeleteIsAllowed;
   bool StringsWereChanged;
   
@@ -36,6 +37,7 @@ public:
 
   CListViewDialog():
     SelectFirst(false),
+    EnterIsOK(false),
     DeleteIsAllowed(false),
     StringsWereChanged(false),
     FocusedItemIndex(-1),
