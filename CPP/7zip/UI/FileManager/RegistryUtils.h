@@ -17,6 +17,9 @@ void ReadRegDiff(UString &path);
 
 void ReadReg_VerCtrlPath(UString &path);
 
+UInt32 ReadListZoom();
+void SaveListZoom(UInt32 zoom);
+
 struct CFmSettings
 {
   bool ShowDots;
