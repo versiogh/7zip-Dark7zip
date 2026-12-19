@@ -227,6 +227,23 @@ LRESULT CPanel::OnMessage(UINT message, WPARAM wParam, LPARAM lParam)
 
 LRESULT CMyListView::OnMessage(UINT message, WPARAM wParam, LPARAM lParam)
 {
+  if (message == WM_MOUSEWHEEL && (GET_KEYSTATE_WPARAM(wParam) & MK_CONTROL))
+  {
+    const int wheelDelta = GET_WHEEL_DELTA_WPARAM(wParam);
+    int steps = wheelDelta / WHEEL_DELTA;
+    while (steps != 0)
+    {
+      const UInt32 currentZoom = g_App.GetListZoom();
+      const bool zoomIn = steps > 0;
+      const UInt32 nextZoom = GetAdjacentListZoom(currentZoom, zoomIn);
+      if (nextZoom == currentZoom)
+        break;
+      g_App.SetListZoom(nextZoom);
+      steps += zoomIn ? -1 : 1;
+    }
+    return 0;
+  }
+
   if (message == WM_CHAR)
   {
     UINT scanCode = (UINT)((lParam >> 16) & 0xFF);
