@@ -180,8 +180,8 @@ static void CALLBACK PropertiesDialogWinEventProc(
     }
     else
     {
-      g_PropertiesDialogHwnds[g_NumPropertiesDialogs++] = hwnd;
       PositionPropertiesInCascade(hwnd);
+      g_PropertiesDialogHwnds[g_NumPropertiesDialogs++] = hwnd;
     }
 
     ::SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,
