@@ -383,6 +383,8 @@ private:
   HFONT _headerZoomFont;
   bool _listZoomFontsInitialized;
   UInt32 _listZoomPercent;
+  HWND _zoomOutButton = NULL;
+  HWND _zoomInButton = NULL;
 
   virtual bool OnCommand(unsigned code, unsigned itemID, LPARAM lParam, LRESULT &result) Z7_override;
   virtual LRESULT OnMessage(UINT message, WPARAM wParam, LPARAM lParam) Z7_override;
