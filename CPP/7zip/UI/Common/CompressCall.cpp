@@ -87,6 +87,10 @@ static HRESULT Call7zGui(const UString &params,
     ErrorMessageHRESULT(hres, imageName);
     return hres;
   }
+  // Allow the launched GUI process to bring its dialog to the foreground.
+  // This is especially important when 7zFM itself is marked TOPMOST.
+  ::AllowSetForegroundWindow(process.GetProcessId());
+
   if (waitFinish)
     process.Wait();
   else if (event != NULL)
