@@ -262,13 +262,13 @@ static void AddDark7zipToolbarImages(NControl::CImageList &imageList, bool large
 {
   const UINT ids[] =
   {
-    static_cast<UINT>(largeButtons ? IDB_ADD : IDB_ADD2),
-    static_cast<UINT>(largeButtons ? IDB_EXTRACT : IDB_EXTRACT2),
-    static_cast<UINT>(largeButtons ? IDB_TEST : IDB_TEST2),
-    static_cast<UINT>(largeButtons ? IDB_COPY : IDB_COPY2),
-    static_cast<UINT>(largeButtons ? IDB_MOVE : IDB_MOVE2),
-    static_cast<UINT>(largeButtons ? IDB_DELETE : IDB_DELETE2),
-    static_cast<UINT>(largeButtons ? IDB_INFO : IDB_INFO2)
+    largeButtons ? IDB_DARK7ZIP_ADD_48 : IDB_DARK7ZIP_ADD_24,
+    largeButtons ? IDB_DARK7ZIP_EXTRACT_48 : IDB_DARK7ZIP_EXTRACT_24,
+    largeButtons ? IDB_DARK7ZIP_TEST_48 : IDB_DARK7ZIP_TEST_24,
+    largeButtons ? IDB_DARK7ZIP_COPY_48 : IDB_DARK7ZIP_COPY_24,
+    largeButtons ? IDB_DARK7ZIP_MOVE_48 : IDB_DARK7ZIP_MOVE_24,
+    largeButtons ? IDB_DARK7ZIP_DELETE_48 : IDB_DARK7ZIP_DELETE_24,
+    largeButtons ? IDB_DARK7ZIP_INFO_48 : IDB_DARK7ZIP_INFO_24
   };
   for (unsigned i = 0; i < Z7_ARRAY_SIZE(ids); ++i)
   {
