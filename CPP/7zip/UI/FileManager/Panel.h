@@ -384,6 +384,7 @@ private:
   bool _listZoomFontsInitialized;
   UInt32 _listZoomPercent;
   HWND _zoomOutButton = NULL;
+  HWND _zoomLevelLabel = NULL;
   HWND _zoomInButton = NULL;
 
   virtual bool OnCommand(unsigned code, unsigned itemID, LPARAM lParam, LRESULT &result) Z7_override;
