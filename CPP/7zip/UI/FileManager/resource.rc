@@ -334,7 +334,7 @@ BEGIN
    IDS_FIND_TOO_MANY    "Too many files found. Only the first ones are shown."
    IDS_FIND_FOUND       "Found: {0}"
    IDS_FIND_STOPPING    "Stopping..."
-   IDS_FIND_BAD_LOCATION "Cannot find the folder:\\n{0}"
+   IDS_FIND_BAD_LOCATION "Cannot find the folder:\n{0}"
 
 END
 
