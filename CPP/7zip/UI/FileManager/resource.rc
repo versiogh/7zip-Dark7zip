@@ -24,6 +24,7 @@ IDR_ACCELERATOR1 ACCELERATORS
 BEGIN
 //  "N",     IDM_CREATE_FILE,      VIRTKEY, CONTROL, NOINVERT
   VK_F1,   IDM_HELP_CONTENTS,    VIRTKEY, NOINVERT
+  "F",     IDM_FIND_FILES,       VIRTKEY, CONTROL, NOINVERT
   VK_F12,  IDM_FOLDERS_HISTORY,  VIRTKEY, ALT, NOINVERT
 //  VK_F7,   IDM_CREATE_FOLDER,    VIRTKEY, NOINVERT
 END
@@ -324,6 +325,17 @@ BEGIN
   IDS_COMBINE_CANT_DETECT_SPLIT_FILE  "Cannot detect file as split file"
   IDS_COMBINE_CANT_FIND_MORE_THAN_ONE_PART  "Cannot find more than one part of split file"
 
+   IDS_FIND_TITLE       "Find files"
+   IDS_FIND_PROMPT      "File name (you can use * and ?):"
+   IDS_FIND_RESULT      "Find: {0}"
+   IDS_FIND_SEARCHING   "Searching... (Esc - stop):"
+   IDS_FIND_NOT_FOUND   "No files found"
+   IDS_FIND_UNSUPPORTED "Find works only in folders on disk and in archives"
+   IDS_FIND_TOO_MANY    "Too many files found. Only the first ones are shown."
+   IDS_FIND_FOUND       "Found: {0}"
+   IDS_FIND_STOPPING    "Stopping..."
+   IDS_FIND_BAD_LOCATION "Cannot find the folder:\\n{0}"
+
 END
 
 #include "AboutDialog.rc"
@@ -332,6 +344,7 @@ END
 #include "ComboDialog.rc"
 #include "CopyDialog.rc"
 #include "EditDialog.rc"
+#include "FindDialog.rc"
 #include "EditPage.rc"
 #include "FoldersPage.rc"
 #include "LangPage.rc"
