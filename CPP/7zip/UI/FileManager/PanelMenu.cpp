@@ -34,6 +34,58 @@ LONG g_DllRefCount = 0;
 static const UINT kSevenZipStartMenuID = kMenuCmdID_Plugin_Start;
 static const UINT kSystemStartMenuID = kMenuCmdID_Plugin_Start + 400;
 
+// Tracks the external Shell Properties dialog so TOPMOST can be restored
+// only after that dialog has actually closed.
+static HWINEVENTHOOK g_PropertiesWinEventHook = NULL;
+static HWND g_PropertiesDialogHwnd = NULL;
+static bool g_WaitingForPropertiesDialog = false;
+
+static void CALLBACK PropertiesDialogWinEventProc(
+    HWINEVENTHOOK hook, DWORD event, HWND hwnd, LONG idObject, LONG idChild,
+    DWORD idEventThread, DWORD dwmsEventTime)
+{
+  UNUSED_VAR(idChild);
+  UNUSED_VAR(idEventThread);
+  UNUSED_VAR(dwmsEventTime);
+
+  if (!g_WaitingForPropertiesDialog || !hwnd ||
+      idObject != OBJID_WINDOW || !g_HWND)
+    return;
+
+  if (event == EVENT_OBJECT_SHOW && !g_PropertiesDialogHwnd)
+  {
+    wchar_t className[64] = {};
+    if (!::GetClassNameW(hwnd, className, Z7_ARRAY_SIZE(className)) ||
+        wcscmp(className, L"#32770") != 0)
+      return;
+
+    if (::GetAncestor(hwnd, GA_ROOTOWNER) != g_HWND)
+      return;
+
+    g_PropertiesDialogHwnd = hwnd;
+    if (g_App.AlwaysOnTop)
+      ::SetWindowPos(g_HWND, HWND_NOTOPMOST, 0, 0, 0, 0,
+          SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    return;
+  }
+
+  if (event == EVENT_OBJECT_DESTROY && hwnd == g_PropertiesDialogHwnd)
+  {
+    g_PropertiesDialogHwnd = NULL;
+    g_WaitingForPropertiesDialog = false;
+
+    if (g_App.AlwaysOnTop && ::IsWindow(g_HWND))
+      ::SetWindowPos(g_HWND, HWND_TOPMOST, 0, 0, 0, 0,
+          SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
+    if (g_PropertiesWinEventHook)
+    {
+      ::UnhookWinEvent(g_PropertiesWinEventHook);
+      g_PropertiesWinEventHook = NULL;
+    }
+  }
+}
+
 
 #ifdef SHOW_DEBUG_PANEL_MENU
 static void Print_Ptr(void *p, const char *s)
@@ -74,20 +126,23 @@ void CPanel::InvokeSystemCommand(const char *command)
   ci.hwnd = g_HWND ? g_HWND : GetParent();
   ci.lpVerb = command;
 
-  // The external Shell Properties dialog can be hidden behind our TOPMOST
-  // main window. Temporarily remove TOPMOST while invoking that command,
-  // then restore the user's preference after the Shell call returns.
-  const bool suspendAlwaysOnTop =
+  // Watch for the actual Shell Properties dialog. InvokeCommand() can
+  // return before that dialog closes, so TOPMOST must be restored by the
+  // WinEvent callback rather than immediately after InvokeCommand().
+  const bool watchProperties =
       (strcmp(command, "properties") == 0 && g_HWND && g_App.AlwaysOnTop);
-  if (suspendAlwaysOnTop)
-    ::SetWindowPos(g_HWND, HWND_NOTOPMOST, 0, 0, 0, 0,
-        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+  if (watchProperties && !g_PropertiesWinEventHook)
+  {
+    g_PropertiesDialogHwnd = NULL;
+    g_WaitingForPropertiesDialog = true;
+    g_PropertiesWinEventHook = ::SetWinEventHook(
+        EVENT_OBJECT_SHOW, EVENT_OBJECT_DESTROY, NULL,
+        PropertiesDialogWinEventProc, 0, 0, WINEVENT_OUTOFCONTEXT);
+    if (!g_PropertiesWinEventHook)
+      g_WaitingForPropertiesDialog = false;
+  }
 
   contextMenu->InvokeCommand(&ci);
-
-  if (suspendAlwaysOnTop)
-    ::SetWindowPos(g_HWND, HWND_TOPMOST, 0, 0, 0, 0,
-        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 }
 
 static const char * const kSeparator = "------------------------";
