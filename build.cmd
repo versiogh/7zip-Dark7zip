@@ -265,12 +265,14 @@ goto restore_darkmode_error
 :restore_darkmode
 rem Restore original non-7z darkmodelib StdAfx.h
 xcopy "tmp\StdAfx.h" "DarkMode\lib\src" /Y >nul
+call :restore_local_ini
 rmdir /S /Q "tmp"
 endlocal
 exit /b 0
 
 :restore_darkmode_error
 xcopy "tmp\StdAfx.h" "DarkMode\lib\src" /Y >nul
+call :restore_local_ini
 rmdir /S /Q "tmp"
 endlocal
 exit /b 1
@@ -284,8 +286,12 @@ for %%A in (
   "%FM%\%PLATFORM%\7zFM.exe"
   "%GUI%\%PLATFORM%\7zG.exe"
 ) do xcopy "%%~A" "%DEST%" /Y >nul
-rem Make the custom Dark7zip theme settings available to the development executable.
-copy /Y "%DARK%\7zDark.ini" "%FM%\%PLATFORM%\7zDark.ini" >nul
+rem Keep an existing local INI customization; otherwise install the repository default.
+if exist "tmp\7zDark.local.ini" (
+  copy /Y "tmp\7zDark.local.ini" "%FM%\%PLATFORM%\7zDark.ini" >nul
+) else (
+  copy /Y "%DARK%\7zDark.ini" "%FM%\%PLATFORM%\7zDark.ini" >nul
+)
 if errorlevel 1 (
   echo Warning: could not copy 7zDark.ini beside 7zFM.exe.
 )
@@ -300,9 +306,17 @@ for %%A in (
 exit /b
 
 :del_fm
-rem Delete FM output only when building on x64 or arm64, due to fluent icons.
+rem Preserve the local theme INI before deleting the FM output directory.
 if not "%PLATFORM%"=="x86" (
+  if exist "%FM%\%PLATFORM%\7zDark.ini" copy /Y "%FM%\%PLATFORM%\7zDark.ini" "tmp\7zDark.local.ini" >nul
   if exist "%FM%\%PLATFORM%" rmdir /S /Q "%FM%\%PLATFORM%"
+)
+exit /b
+
+:restore_local_ini
+if exist "tmp\7zDark.local.ini" (
+  if not exist "%FM%\%PLATFORM%\" mkdir "%FM%\%PLATFORM%"
+  copy /Y "tmp\7zDark.local.ini" "%FM%\%PLATFORM%\7zDark.ini" >nul
 )
 exit /b
 
