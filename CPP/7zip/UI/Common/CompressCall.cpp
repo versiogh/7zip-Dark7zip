@@ -47,6 +47,44 @@ using namespace NWindows;
 
 extern HWND g_HWND;
 
+// When 7zFM is TOPMOST, its separately launched compression dialog must be
+// promoted as well; foreground permission alone cannot place it above a
+// TOPMOST window. Track the dialog only for GUI launches that request it.
+static HWINEVENTHOOK g_CompressionDialogWinEventHook = NULL;
+static HWND g_CompressionDialogHwnd = NULL;
+
+static void CALLBACK CompressionDialogWinEventProc(
+    HWINEVENTHOOK, DWORD event, HWND hwnd, LONG idObject, LONG,
+    DWORD, DWORD)
+{
+  if (!hwnd || idObject != OBJID_WINDOW)
+    return;
+
+  if (event == EVENT_OBJECT_SHOW && !g_CompressionDialogHwnd)
+  {
+    wchar_t className[64] = {};
+    if (!::GetClassNameW(hwnd, className, Z7_ARRAY_SIZE(className)) ||
+        wcscmp(className, L"#32770") != 0)
+      return;
+
+    g_CompressionDialogHwnd = hwnd;
+    ::SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+        SWP_NOMOVE | SWP_NOSIZE);
+    ::SetForegroundWindow(hwnd);
+    return;
+  }
+
+  if (event == EVENT_OBJECT_DESTROY && hwnd == g_CompressionDialogHwnd)
+  {
+    g_CompressionDialogHwnd = NULL;
+    if (g_CompressionDialogWinEventHook)
+    {
+      ::UnhookWinEvent(g_CompressionDialogWinEventHook);
+      g_CompressionDialogWinEventHook = NULL;
+    }
+  }
+}
+
 UString GetQuotedString(const UString &s)
 {
   UString s2 ('\"');
@@ -88,8 +126,22 @@ static HRESULT Call7zGui(const UString &params,
     return hres;
   }
   // Allow the launched GUI process to bring its dialog to the foreground.
-  // This is especially important when 7zFM itself is marked TOPMOST.
   ::AllowSetForegroundWindow(process.GetProcessId());
+
+  // A non-TOPMOST compression dialog cannot appear above 7zFM when the main
+  // window is TOPMOST. Watch only dialog-based GUI launches in that situation
+  // and promote the first dialog for its lifetime.
+  const bool mainIsTopmost = g_HWND &&
+      (::GetWindowLongPtr(g_HWND, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+  const bool requestsDialog = wcsstr((const wchar_t *)params, L" -ad") != NULL;
+  if (mainIsTopmost && requestsDialog && !g_CompressionDialogWinEventHook)
+  {
+    g_CompressionDialogHwnd = NULL;
+    g_CompressionDialogWinEventHook = ::SetWinEventHook(
+        EVENT_OBJECT_DESTROY, EVENT_OBJECT_SHOW, NULL,
+        CompressionDialogWinEventProc, process.GetProcessId(), 0,
+        WINEVENT_OUTOFCONTEXT);
+  }
 
   if (waitFinish)
     process.Wait();
