@@ -914,38 +914,46 @@ void CPanel::SetListZoom(UInt32 zoom)
   if (!::IsWindow(list))
     return;
 
+  // At the default zoom, leave the original control/theme font untouched.
+  // Some themed list views return NULL from WM_GETFONT and rely on custom
+  // drawing or the common-control default; forcing DEFAULT_GUI_FONT changes
+  // their original appearance.
+  if (!_listZoomFontsInitialized && zoom == 100)
+  {
+    _listZoomPercent = 100;
+    return;
+  }
+
   HWND header = ListView_GetHeader(list);
   if (!_listZoomFontsInitialized)
   {
     _listZoomBaseFont = (HFONT)::SendMessage(list, WM_GETFONT, 0, 0);
-    if (!_listZoomBaseFont)
-      _listZoomBaseFont = (HFONT)::GetStockObject(DEFAULT_GUI_FONT);
-
     _headerZoomBaseFont = header ? (HFONT)::SendMessage(header, WM_GETFONT, 0, 0) : NULL;
-    if (header && !_headerZoomBaseFont)
-      _headerZoomBaseFont = _listZoomBaseFont;
-
     _listZoomFontsInitialized = true;
-  }
-
-  if (header && !_headerZoomBaseFont)
-  {
-    _headerZoomBaseFont = (HFONT)::SendMessage(header, WM_GETFONT, 0, 0);
-    if (!_headerZoomBaseFont)
-      _headerZoomBaseFont = _listZoomBaseFont;
   }
 
   if (zoom == _listZoomPercent)
     return;
 
-  HFONT newListFont = CreateListZoomFont(_listZoomBaseFont, zoom);
-  HFONT newHeaderFont = header ? CreateListZoomFont(_headerZoomBaseFont, zoom) : NULL;
+  // Use the system GUI font only as a scaling source when the control has no
+  // explicit base font. Do not store it as the original font.
+  HFONT listScalingFont = _listZoomBaseFont;
+  if (!listScalingFont)
+    listScalingFont = (HFONT)::GetStockObject(DEFAULT_GUI_FONT);
+
+  HFONT headerScalingFont = _headerZoomBaseFont;
+  if (!headerScalingFont)
+    headerScalingFont = listScalingFont;
+
+  HFONT newListFont = zoom == 100 ? NULL : CreateListZoomFont(listScalingFont, zoom);
+  HFONT newHeaderFont = (header && zoom != 100)
+      ? CreateListZoomFont(headerScalingFont, zoom) : NULL;
 
   ::SendMessage(list, WM_SETFONT,
-      (WPARAM)(newListFont ? newListFont : _listZoomBaseFont), TRUE);
+      (WPARAM)(zoom == 100 ? _listZoomBaseFont : (newListFont ? newListFont : listScalingFont)), TRUE);
   if (::IsWindow(header))
     ::SendMessage(header, WM_SETFONT,
-        (WPARAM)(newHeaderFont ? newHeaderFont : _headerZoomBaseFont), TRUE);
+        (WPARAM)(zoom == 100 ? _headerZoomBaseFont : (newHeaderFont ? newHeaderFont : headerScalingFont)), TRUE);
 
   HFONT oldListFont = _listZoomFont;
   HFONT oldHeaderFont = _headerZoomFont;
