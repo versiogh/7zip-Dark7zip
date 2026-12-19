@@ -229,22 +229,6 @@ LRESULT CPanel::OnMessage(UINT message, WPARAM wParam, LPARAM lParam)
     case WM_TIMER:
       OnTimer();
       return 0;
-    case WM_LBUTTONDBLCLK:
-    {
-      RECT listRect;
-      RECT statusRect;
-      ::GetWindowRect((HWND)_listView, &listRect);
-      ::GetWindowRect((HWND)_statusBar, &statusRect);
-      ::MapWindowPoints(NULL, (HWND)*this, (POINT *)&listRect, 2);
-      ::MapWindowPoints(NULL, (HWND)*this, (POINT *)&statusRect, 2);
-      const int y = GET_Y_LPARAM(lParam);
-      if (y >= listRect.bottom && y < statusRect.top)
-      {
-        OpenParentFolder();
-        return 0;
-      }
-      break;
-    }
     case WM_CONTEXTMENU:
       if (OnContextMenu(HANDLE(wParam), GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)))
         return 0;
@@ -511,6 +495,38 @@ LRESULT CMyComboBoxEdit::OnMessage(UINT message, WPARAM wParam, LPARAM lParam)
 #endif
 
 
+static LRESULT CALLBACK ParentFolderStripSubclass(
+    HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam,
+    UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
+{
+  CPanel *panel = reinterpret_cast<CPanel *>(dwRefData);
+  switch (uMsg)
+  {
+    case WM_LBUTTONDBLCLK:
+      if (panel)
+      {
+        panel->OpenParentFolder();
+        return 0;
+      }
+      break;
+    case WM_ERASEBKGND:
+      if (panel && ::IsWindow((HWND)panel->_listView))
+      {
+        const COLORREF color = ListView_GetBkColor((HWND)panel->_listView);
+        RECT rect;
+        ::GetClientRect(hWnd, &rect);
+        ::SetBkColor((HDC)wParam, color);
+        ::ExtTextOutW((HDC)wParam, 0, 0, ETO_OPAQUE, &rect, L"", 0, NULL);
+        return 1;
+      }
+      break;
+    case WM_NCDESTROY:
+      ::RemoveWindowSubclass(hWnd, ParentFolderStripSubclass, uIdSubclass);
+      break;
+  }
+  return ::DefSubclassProc(hWnd, uMsg, wParam, lParam);
+}
+
 bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
 {
   // _virtualMode = false;
@@ -722,6 +738,15 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
   }
 
   _statusBar.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS, L"Status", (*this), _statusBarID);
+
+  // A real child control receives double-clicks reliably, unlike the panel
+  // background, and remains separate from the status bar.
+  _parentFolderStrip = ::CreateWindowExW(0, L"STATIC", L"",
+      WS_CHILD | WS_VISIBLE | SS_NOTIFY,
+      0, 0, 0, 0, (HWND)*this, NULL, g_hInstance, NULL);
+  if (::IsWindow(_parentFolderStrip))
+    ::SetWindowSubclass(_parentFolderStrip, ParentFolderStripSubclass, 1,
+        reinterpret_cast<DWORD_PTR>(this));
   // _statusBar2.Create(WS_CHILD | WS_VISIBLE, L"Status", (*this), _statusBarID + 1);
 
   const int sizes[] = {220, 320, 420, -60, -1};
@@ -789,8 +814,7 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
  
   int yListViewSize = MyMax(ySize - kHeaderSize - kStatusBarSize, 0);
 
-  // Reserve a blank strip below the list so a double-click can always
-  // navigate to the parent folder, even when the list is completely full.
+  // Keep a dedicated child strip between the list and the status bar.
   int blankAreaHeight = 24;
   if (_listView.GetItemCount() > 0)
   {
@@ -812,6 +836,9 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
         MyMax(xSize - kStartXPos - 10, kStartXPos), 0);
   }
   _listView.Move(0, kHeaderSize, xSize, listViewHeight);
+  const int stripY = kHeaderSize + listViewHeight;
+  if (::IsWindow(_parentFolderStrip))
+    ::MoveWindow(_parentFolderStrip, 0, stripY, xSize, blankAreaHeight, TRUE);
   const int statusBarY = kHeaderSize + yListViewSize;
   _statusBar.Move(0, statusBarY, xSize, kStatusBarSize);
 
