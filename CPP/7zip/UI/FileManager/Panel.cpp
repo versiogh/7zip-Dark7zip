@@ -4,6 +4,8 @@
 
 #include <windowsx.h>
 #include <shellapi.h>
+#include <cstdlib>
+#include <string>
 
 #include "../../../Common/IntToString.h"
 #include "../../../Common/StringConvert.h"
@@ -495,6 +497,83 @@ LRESULT CMyComboBoxEdit::OnMessage(UINT message, WPARAM wParam, LPARAM lParam)
 #endif
 
 
+struct ParentFolderStripColors
+{
+  COLORREF background;
+  COLORREF backgroundHot;
+  COLORREF icon;
+  COLORREF edge;
+};
+
+static COLORREF ReadParentFolderStripColor(
+    const std::wstring &iniPath,
+    const wchar_t *section,
+    const wchar_t *key,
+    COLORREF fallback)
+{
+  wchar_t value[16] = {};
+  const DWORD length = ::GetPrivateProfileStringW(
+      section, key, L"", value, static_cast<DWORD>(_countof(value)), iniPath.c_str());
+  if (length != 6)
+    return fallback;
+
+  wchar_t *end = nullptr;
+  const unsigned long rgb = std::wcstoul(value, &end, 16);
+  if (end == value || *end != L'\0' || rgb > 0xFFFFFF)
+    return fallback;
+
+  return RGB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
+}
+
+static ParentFolderStripColors GetParentFolderStripColors(HWND listView)
+{
+  ParentFolderStripColors colors = {
+    ::IsWindow(listView) ? ListView_GetBkColor(listView) : ::GetSysColor(COLOR_WINDOW),
+    ::IsWindow(listView) ? ListView_GetBkColor(listView) : ::GetSysColor(COLOR_WINDOW),
+    ::GetSysColor(COLOR_BTNTEXT),
+    ::GetSysColor(COLOR_3DSHADOW)
+  };
+
+  wchar_t modulePath[MAX_PATH] = {};
+  const DWORD pathLength = ::GetModuleFileNameW(nullptr, modulePath, _countof(modulePath));
+  if (pathLength == 0 || pathLength >= _countof(modulePath))
+    return colors;
+
+  std::wstring iniPath(modulePath, pathLength);
+  const size_t slash = iniPath.find_last_of(L"\\/");
+  if (slash == std::wstring::npos)
+    return colors;
+  iniPath.resize(slash + 1);
+  iniPath += L"7zDark.ini";
+
+  const UINT mode = ::GetPrivateProfileIntW(L"main", L"mode", 1, iniPath.c_str());
+  if (mode == 3) // Classic mode uses system colors.
+    return colors;
+
+  const wchar_t *section = mode == 0
+      ? L"light.colors.parentFolder"
+      : L"dark.colors.parentFolder";
+
+  colors.background = ReadParentFolderStripColor(
+      iniPath, section, L"background", colors.background);
+  colors.backgroundHot = ReadParentFolderStripColor(
+      iniPath, section, L"backgroundHot", colors.background);
+  colors.icon = ReadParentFolderStripColor(
+      iniPath, section, L"icon", colors.icon);
+  colors.edge = ReadParentFolderStripColor(
+      iniPath, section, L"edge", colors.edge);
+
+  return colors;
+}
+
+static constexpr wchar_t kParentFolderStripHotProperty[] =
+    L"Dark7zipParentFolderStripHot";
+
+static bool IsParentFolderStripHot(HWND hWnd)
+{
+  return ::GetPropW(hWnd, kParentFolderStripHotProperty) != nullptr;
+}
+
 static LRESULT CALLBACK ParentFolderStripSubclass(
     HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam,
     UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
@@ -509,13 +588,37 @@ static LRESULT CALLBACK ParentFolderStripSubclass(
         return 0;
       }
       break;
+    case WM_MOUSEMOVE:
+      if (!IsParentFolderStripHot(hWnd))
+      {
+        TRACKMOUSEEVENT track = {};
+        track.cbSize = sizeof(track);
+        track.dwFlags = TME_LEAVE;
+        track.hwndTrack = hWnd;
+        if (::TrackMouseEvent(&track))
+        {
+          ::SetPropW(hWnd, kParentFolderStripHotProperty, reinterpret_cast<HANDLE>(1));
+          ::InvalidateRect(hWnd, nullptr, TRUE);
+        }
+      }
+      break;
+    case WM_MOUSELEAVE:
+      if (IsParentFolderStripHot(hWnd))
+      {
+        ::RemovePropW(hWnd, kParentFolderStripHotProperty);
+        ::InvalidateRect(hWnd, nullptr, TRUE);
+      }
+      break;
     case WM_ERASEBKGND:
       if (panel && ::IsWindow((HWND)panel->_listView))
       {
-        const COLORREF color = ListView_GetBkColor((HWND)panel->_listView);
+        const ParentFolderStripColors colors =
+            GetParentFolderStripColors((HWND)panel->_listView);
+        const COLORREF background = IsParentFolderStripHot(hWnd)
+            ? colors.backgroundHot : colors.background;
         RECT rect;
         ::GetClientRect(hWnd, &rect);
-        HBRUSH brush = ::CreateSolidBrush(color);
+        HBRUSH brush = ::CreateSolidBrush(background);
         ::FillRect((HDC)wParam, &rect, brush);
         ::DeleteObject(brush);
         return 1;
@@ -524,18 +627,23 @@ static LRESULT CALLBACK ParentFolderStripSubclass(
     case WM_PAINT:
       if (panel && ::IsWindow((HWND)panel->_listView))
       {
+        const ParentFolderStripColors colors =
+            GetParentFolderStripColors((HWND)panel->_listView);
         PAINTSTRUCT ps;
         HDC hdc = ::BeginPaint(hWnd, &ps);
         RECT rect;
         ::GetClientRect(hWnd, &rect);
-        const COLORREF background = ListView_GetBkColor((HWND)panel->_listView);
+        const COLORREF background = IsParentFolderStripHot(hWnd)
+            ? colors.backgroundHot : colors.background;
         HBRUSH brush = ::CreateSolidBrush(background);
         ::FillRect(hdc, &rect, brush);
         ::DeleteObject(brush);
-        ::FrameRect(hdc, &rect, ::GetSysColorBrush(COLOR_3DSHADOW));
+        HBRUSH edgeBrush = ::CreateSolidBrush(colors.edge);
+        ::FrameRect(hdc, &rect, edgeBrush);
+        ::DeleteObject(edgeBrush);
         const int cx = (rect.left + rect.right) / 2;
         const int cy = (rect.top + rect.bottom) / 2;
-        HPEN pen = ::CreatePen(PS_SOLID, 1, ::GetSysColor(COLOR_BTNTEXT));
+        HPEN pen = ::CreatePen(PS_SOLID, 1, colors.icon);
         HGDIOBJ oldPen = ::SelectObject(hdc, pen);
         ::MoveToEx(hdc, cx, cy + 3, NULL);
         ::LineTo(hdc, cx, cy - 4);
@@ -551,6 +659,7 @@ static LRESULT CALLBACK ParentFolderStripSubclass(
       }
       break;
     case WM_NCDESTROY:
+      ::RemovePropW(hWnd, kParentFolderStripHotProperty);
       ::RemoveWindowSubclass(hWnd, ParentFolderStripSubclass, uIdSubclass);
       break;
   }
