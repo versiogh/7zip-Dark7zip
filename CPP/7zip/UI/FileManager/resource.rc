@@ -132,6 +132,8 @@ BEGIN
     MENUITEM "Folders History...\tAlt+F12", IDM_FOLDERS_HISTORY
     MENUITEM "&Refresh\tCtrl+R",            IDM_VIEW_REFRESH
     MENUITEM "Auto Refresh",                IDM_VIEW_AUTO_REFRESH
+    MY_MENUITEM_SEPARATOR
+    MENUITEM "Always on Top",                IDM_VIEW_ALWAYS_ON_TOP
 
     // MENUITEM "Show NTFS streams",           IDM_VIEW_SHOW_STREAMS
     // MENUITEM "Show deleted files",          IDM_VIEW_SHOW_DELETED
