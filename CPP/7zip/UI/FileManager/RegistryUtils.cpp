@@ -68,6 +68,34 @@ void ReadRegDiff(UString &path) { ReadCuString(kCU_FMPath, kDiff, path); }
 
 void ReadReg_VerCtrlPath(UString &path) { ReadCuString(kCU_FMPath, kVerCtrlPath, path); }
 
+static const UInt32 kListZoomLevels[] = { 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400 };
+
+static bool IsSupportedListZoom(UInt32 zoom)
+{
+  for (unsigned i = 0; i < sizeof(kListZoomLevels) / sizeof(kListZoomLevels[0]); ++i)
+    if (zoom == kListZoomLevels[i])
+      return true;
+  return false;
+}
+
+UInt32 ReadListZoom()
+{
+  CKey key;
+  UInt32 zoom = 100;
+  if (key.Open(HKEY_CURRENT_USER, kCU_FMPath, KEY_READ) == ERROR_SUCCESS)
+    key.GetValue_UInt32_IfOk(TEXT("ListZoom"), zoom);
+  return IsSupportedListZoom(zoom) ? zoom : 100;
+}
+
+void SaveListZoom(UInt32 zoom)
+{
+  if (!IsSupportedListZoom(zoom))
+    zoom = 100;
+  CKey key;
+  if (key.Create(HKEY_CURRENT_USER, kCU_FMPath) == ERROR_SUCCESS)
+    key.SetValue(TEXT("ListZoom"), zoom);
+}
+
 static void Save7ZipOption(LPCTSTR value, bool enabled)
 {
   CKey key;
