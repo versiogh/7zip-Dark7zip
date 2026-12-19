@@ -3,6 +3,7 @@
 #include "StdAfx.h"
 
 #include <windowsx.h>
+#include <shellapi.h>
 
 #include "../../../Common/IntToString.h"
 #include "../../../Common/StringConvert.h"
@@ -24,6 +25,7 @@
 #include "../Agent/IFolderArchive.h"
 
 #include "App.h"
+#include "CopyDialog.h"
 #include "ExtractCallback.h"
 #include "FSFolder.h"
 #include "FormatUtils.h"
@@ -1327,15 +1329,125 @@ void CPanel::ExtractArchives()
   else
     outFolder.Add_Char('*');
   outFolder.Add_PathSepar();
-  
   CContextMenuInfo ci;
   ci.Load();
+  ::ExtractArchives(paths, outFolder, true, false, ci.WriteZone);
+}
 
-  ::ExtractArchives(paths, outFolder
-      , true   // showDialog
-      , false  // elimDup
-      , ci.WriteZone
-      );
+static UString GetEasyExtractFileName(const UString &path)
+{
+  return UString(path.Ptr((unsigned)(path.ReverseFind_PathSepar() + 1)));
+}
+
+static void OpenEasyExtractFolder(const UString &folder)
+{
+  const DWORD attrib = ::GetFileAttributesW(folder);
+  if (attrib != INVALID_FILE_ATTRIBUTES && (attrib & FILE_ATTRIBUTE_DIRECTORY) != 0)
+    ::ShellExecuteW(NULL, L"open", folder, NULL, NULL, SW_SHOWNORMAL);
+}
+
+void CPanel::EasyExtract()
+{
+  UStringVector paths;
+  if (!_parentFolders.IsEmpty())
+  {
+    const UString &archivePath = _parentFolders[0].VirtualPath;
+    const DWORD attrib = ::GetFileAttributesW(archivePath);
+    if (attrib != INVALID_FILE_ATTRIBUTES && (attrib & FILE_ATTRIBUTE_DIRECTORY) == 0)
+    {
+      paths.Add(archivePath);
+      EasyExtractFiles(paths);
+      return;
+    }
+    MessageBox_Error_LangID(IDS_SELECT_FILES);
+    return;
+  }
+  CRecordVector<UInt32> indices;
+  Get_ItemIndices_Operated(indices);
+  if (indices.IsEmpty())
+  {
+    MessageBox_Error_LangID(IDS_SELECT_FILES);
+    return;
+  }
+  if (!g_CodecsObj)
+    LoadGlobalCodecs();
+  UStringVector allPaths;
+  GetFilePaths(indices, allPaths);
+  FOR_VECTOR (i, allPaths)
+  {
+    const UString &path = allPaths[i];
+    const DWORD attrib = ::GetFileAttributesW(path);
+    if (attrib == INVALID_FILE_ATTRIBUTES || (attrib & FILE_ATTRIBUTE_DIRECTORY) != 0)
+      continue;
+    if (g_CodecsObj && g_CodecsObj->FindFormatForArchiveName(path) >= 0)
+      paths.Add(path);
+  }
+  if (paths.IsEmpty())
+  {
+    MessageBox_Error_LangID(IDS_SELECT_FILES);
+    return;
+  }
+  EasyExtractFiles(paths);
+}
+
+void CPanel::EasyExtractFiles(const UStringVector &paths)
+{
+  if (paths.IsEmpty()) return;
+  UString archiveFolder = paths[0];
+  archiveFolder.DeleteFrom((unsigned)(archiveFolder.ReverseFind_PathSepar() + 1));
+  UString outFolder = archiveFolder;
+  if (paths.Size() == 1)
+    outFolder += GetSubFolderNameForExtract2(GetEasyExtractFileName(paths[0]));
+  else
+    outFolder.Add_Char('*');
+  outFolder.Add_PathSepar();
+
+  CCopyDialog dialog;
+  dialog.Title = L"Easy Extract";
+  dialog.Static = L"Extract to:";
+  dialog.Value = outFolder;
+  dialog.ShowOpenOption = true;
+  dialog.OpenAfter = true;
+  dialog.OpenOptionText = L"Open extracted folder when done";
+  dialog.Info = L"Archives to extract:";
+  const unsigned maxLines = 8;
+  FOR_VECTOR (i, paths)
+  {
+    if (i == maxLines) { dialog.Info.Add_LF(); dialog.Info += L"..."; break; }
+    dialog.Info.Add_LF(); dialog.Info += GetEasyExtractFileName(paths[i]);
+  }
+  if (paths.Size() > 1)
+  {
+    dialog.Info.Add_LF(); dialog.Info.Add_LF();
+    dialog.Info += L"The * character is replaced by each archive name.";
+  }
+  if (dialog.Create(_mainWindow) != IDOK) return;
+  UString destination = dialog.Value;
+  if (destination.IsEmpty()) { MessageBox_Error_LangID(IDS_SELECT_FILES); return; }
+  NFile::NName::NormalizeDirPathPrefix(destination);
+  CContextMenuInfo ci; ci.Load();
+  ::ExtractArchives(paths, destination, false, false, ci.WriteZone, true);
+  if (dialog.OpenAfter)
+  {
+    bool hasWildcard = false;
+    for (unsigned i = 0; i < destination.Len(); ++i)
+      if (destination[i] == L'*') hasWildcard = true;
+    if (hasWildcard)
+    {
+      FOR_VECTOR (i, paths)
+      {
+        UString folder;
+        const UString archiveName = GetSubFolderNameForExtract2(GetEasyExtractFileName(paths[i]));
+        for (unsigned j = 0; j < destination.Len(); ++j)
+          if (destination[j] == L'*') folder += archiveName;
+          else folder.Add_Char(destination[j]);
+        NFile::NName::NormalizeDirPathPrefix(folder);
+        OpenEasyExtractFolder(folder);
+      }
+    }
+    else OpenEasyExtractFolder(destination);
+  }
+  if (IsFSFolder()) RefreshListCtrl();
 }
 
 /*

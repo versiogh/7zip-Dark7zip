@@ -239,7 +239,7 @@ HRESULT CompressFiles(
   MY_TRY_FINISH
 }
 
-static void ExtractGroupCommand(const UStringVector &arcPaths, UString &params, bool isHash)
+static void ExtractGroupCommand(const UStringVector &arcPaths, UString &params, bool isHash, bool waitFinish = false)
 {
   AddLagePagesSwitch(params);
   params += (isHash ? kHashIncludeSwitches : kArcIncludeSwitches);
@@ -247,12 +247,12 @@ static void ExtractGroupCommand(const UStringVector &arcPaths, UString &params, 
   NSynchronization::CManualResetEvent event;
   HRESULT result = CreateMap(arcPaths, fileMapping, event, params);
   if (result == S_OK)
-    result = Call7zGui(params, false, &event);
+    result = Call7zGui(params, waitFinish, waitFinish ? NULL : &event);
   if (result != S_OK)
     ErrorMessageHRESULT(result);
 }
 
-void ExtractArchives(const UStringVector &arcPaths, const UString &outFolder, bool showDialog, bool elimDup, UInt32 writeZone)
+void ExtractArchives(const UStringVector &arcPaths, const UString &outFolder, bool showDialog, bool elimDup, UInt32 writeZone, bool waitFinish)
 {
   MY_TRY_BEGIN
   UString params ('x');
@@ -270,7 +270,7 @@ void ExtractArchives(const UStringVector &arcPaths, const UString &outFolder, bo
   }
   if (showDialog)
     params += kShowDialogSwitch;
-  ExtractGroupCommand(arcPaths, params, false);
+  ExtractGroupCommand(arcPaths, params, false, waitFinish);
   MY_TRY_FINISH_VOID
 }
 

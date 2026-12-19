@@ -155,6 +155,7 @@ BEGIN
   #endif
     MY_MENUITEM_SEPARATOR
     MENUITEM "Delete Temporary Files...",   IDM_TEMP_DIR
+    MENUITEM "Easy Extract...",              IDM_EASY_EXTRACT
   #ifndef UNDER_CE
   END
   POPUP "&Help" MY_MENUITEM_ID(IDM_HELP)

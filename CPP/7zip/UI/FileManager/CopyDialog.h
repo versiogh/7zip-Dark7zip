@@ -24,6 +24,11 @@ public:
   UString Value;
   UString Info;
   UStringVector Strings;
+  bool ShowOpenOption;
+  bool OpenAfter;
+  UString OpenOptionText;
+
+  CCopyDialog(): ShowOpenOption(false), OpenAfter(true) {}
 
   INT_PTR Create(HWND parentWindow = NULL) { return CModalDialog::Create(IDD_COPY, parentWindow); }
 };
