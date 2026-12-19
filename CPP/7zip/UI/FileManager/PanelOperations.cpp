@@ -1185,6 +1185,8 @@ void CPanel::FindFiles()
   lv.NumColumns = 2;
   lv.SelectFirst = true;
   lv.EnterIsOK = true;
+  lv.Column0Title = "Name";
+  lv.Column1Title = "Path";
   lv.Title = MyFormatNew(IDS_FIND_RESULT, shownMask);
   lv.Title += " (";
   lv.Title.Add_UInt32(ctx.Names.Size());
