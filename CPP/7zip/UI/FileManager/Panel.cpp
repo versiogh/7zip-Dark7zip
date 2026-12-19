@@ -1095,7 +1095,7 @@ void CPanel::SetListZoom(UInt32 zoom)
   // still be referenced by either panel or by a header during repaint.
   HFONT zoomFont = GetListZoomFont(_listZoomBaseFont, zoom);
   HFONT listFont = zoomFont;
-  HFONT headerFont = zoom == 100 ? zoomFont : zoomFont;
+  HFONT headerFont = zoomFont;
 
   ::SendMessage(list, WM_SETFONT, (WPARAM)listFont, FALSE);
   if (::IsWindow(header))
