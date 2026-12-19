@@ -92,7 +92,7 @@ static HFONT GetListZoomFont(HFONT sourceFont, UInt32 zoom)
   for (; index < count; ++index)
     if (kListZoomLevels[index] == zoom)
       break;
-  if (index == count || zoom == 100)
+  if (index == count)
     return NULL;
 
   if (!g_ListZoomBaseLogFontInitialized)
@@ -113,6 +113,8 @@ static HFONT GetListZoomFont(HFONT sourceFont, UInt32 zoom)
   if (!g_ListZoomFonts[index])
   {
     LOGFONTW fontInfo = g_ListZoomBaseLogFont;
+    if (zoom == 100)
+      fontInfo.lfWeight = FW_NORMAL;
     fontInfo.lfHeight = ::MulDiv(fontInfo.lfHeight, (int)zoom, 100);
     if (fontInfo.lfHeight == 0)
       fontInfo.lfHeight = -1;
@@ -1092,8 +1094,8 @@ void CPanel::SetListZoom(UInt32 zoom)
   // generated fonts alive. Do the same here: never destroy a font that may
   // still be referenced by either panel or by a header during repaint.
   HFONT zoomFont = GetListZoomFont(_listZoomBaseFont, zoom);
-  HFONT listFont = zoom == 100 ? _listZoomBaseFont : zoomFont;
-  HFONT headerFont = zoom == 100 ? _headerZoomBaseFont : zoomFont;
+  HFONT listFont = zoomFont;
+  HFONT headerFont = zoom == 100 ? zoomFont : zoomFont;
 
   ::SendMessage(list, WM_SETFONT, (WPARAM)listFont, FALSE);
   if (::IsWindow(header))
