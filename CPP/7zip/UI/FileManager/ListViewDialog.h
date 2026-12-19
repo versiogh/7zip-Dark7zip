@@ -21,6 +21,8 @@ class CListViewDialog: public NWindows::NControl::CModalDialog
   void OnEnter();
 public:
   UString Title;
+  UString Column0Title;
+  UString Column1Title;
   
   bool SelectFirst;
   bool EnterIsOK;
