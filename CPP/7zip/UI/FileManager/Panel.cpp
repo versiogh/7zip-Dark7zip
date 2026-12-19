@@ -515,9 +515,39 @@ static LRESULT CALLBACK ParentFolderStripSubclass(
         const COLORREF color = ListView_GetBkColor((HWND)panel->_listView);
         RECT rect;
         ::GetClientRect(hWnd, &rect);
-        ::SetBkColor((HDC)wParam, color);
-        ::ExtTextOutW((HDC)wParam, 0, 0, ETO_OPAQUE, &rect, L"", 0, NULL);
+        HBRUSH brush = ::CreateSolidBrush(color);
+        ::FillRect((HDC)wParam, &rect, brush);
+        ::DeleteObject(brush);
         return 1;
+      }
+      break;
+    case WM_PAINT:
+      if (panel && ::IsWindow((HWND)panel->_listView))
+      {
+        PAINTSTRUCT ps;
+        HDC hdc = ::BeginPaint(hWnd, &ps);
+        RECT rect;
+        ::GetClientRect(hWnd, &rect);
+        const COLORREF background = ListView_GetBkColor((HWND)panel->_listView);
+        HBRUSH brush = ::CreateSolidBrush(background);
+        ::FillRect(hdc, &rect, brush);
+        ::DeleteObject(brush);
+        ::FrameRect(hdc, &rect, ::GetSysColorBrush(COLOR_3DSHADOW));
+        const int cx = (rect.left + rect.right) / 2;
+        const int cy = (rect.top + rect.bottom) / 2;
+        HPEN pen = ::CreatePen(PS_SOLID, 1, ::GetSysColor(COLOR_BTNTEXT));
+        HGDIOBJ oldPen = ::SelectObject(hdc, pen);
+        ::MoveToEx(hdc, cx, cy + 3, NULL);
+        ::LineTo(hdc, cx, cy - 4);
+        ::MoveToEx(hdc, cx - 4, cy, NULL);
+        ::LineTo(hdc, cx, cy - 4);
+        ::LineTo(hdc, cx + 4, cy);
+        ::MoveToEx(hdc, cx - 6, cy + 6, NULL);
+        ::LineTo(hdc, cx + 6, cy + 6);
+        ::SelectObject(hdc, oldPen);
+        ::DeleteObject(pen);
+        ::EndPaint(hWnd, &ps);
+        return 0;
       }
       break;
     case WM_NCDESTROY:
@@ -742,11 +772,15 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
   // A real child control receives double-clicks reliably, unlike the panel
   // background, and remains separate from the status bar.
   _parentFolderStrip = ::CreateWindowExW(0, L"STATIC", L"",
-      WS_CHILD | WS_VISIBLE | SS_NOTIFY,
+      WS_CHILD | WS_VISIBLE | SS_NOTIFY | WS_BORDER,
       0, 0, 0, 0, (HWND)*this, NULL, g_hInstance, NULL);
   if (::IsWindow(_parentFolderStrip))
+  {
     ::SetWindowSubclass(_parentFolderStrip, ParentFolderStripSubclass, 1,
         reinterpret_cast<DWORD_PTR>(this));
+    if (!g_App.ParentFolderStripEnabled)
+      ::ShowWindow(_parentFolderStrip, SW_HIDE);
+  }
   // _statusBar2.Create(WS_CHILD | WS_VISIBLE, L"Status", (*this), _statusBarID + 1);
 
   const int sizes[] = {220, 320, 420, -60, -1};
@@ -791,6 +825,15 @@ void CPanel::OnDestroy()
   CWindow2::OnDestroy();
 }
 
+void CPanel::SetParentFolderStripEnabled(bool enabled)
+{
+  if (::IsWindow(_parentFolderStrip))
+    ::ShowWindow(_parentFolderStrip, enabled ? SW_SHOW : SW_HIDE);
+  RECT rect;
+  if (::IsWindow((HWND)*this) && ::GetClientRect((HWND)*this, &rect))
+    ChangeWindowSize(RECT_SIZE_X(rect), RECT_SIZE_Y(rect));
+}
+
 void CPanel::ChangeWindowSize(int xSize, int ySize)
 {
   if (!(HWND)*this)
@@ -814,15 +857,19 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
  
   int yListViewSize = MyMax(ySize - kHeaderSize - kStatusBarSize, 0);
 
-  // Keep a dedicated child strip between the list and the status bar.
-  int blankAreaHeight = 24;
-  if (_listView.GetItemCount() > 0)
+  // Reserve the navigation strip only when the user has enabled it.
+  int blankAreaHeight = 0;
+  if (g_App.ParentFolderStripEnabled)
   {
-    RECT firstItemRect;
-    if (ListView_GetItemRect((HWND)_listView, 0, &firstItemRect, LVIR_BOUNDS))
-      blankAreaHeight = RECT_SIZE_Y(firstItemRect);
+    blankAreaHeight = 24;
+    if (_listView.GetItemCount() > 0)
+    {
+      RECT firstItemRect;
+      if (ListView_GetItemRect((HWND)_listView, 0, &firstItemRect, LVIR_BOUNDS))
+        blankAreaHeight = RECT_SIZE_Y(firstItemRect);
+    }
+    blankAreaHeight = MyMin(blankAreaHeight, yListViewSize);
   }
-  blankAreaHeight = MyMin(blankAreaHeight, yListViewSize);
   const int listViewHeight = yListViewSize - blankAreaHeight;
 
   const int kStartXPos = 32;
