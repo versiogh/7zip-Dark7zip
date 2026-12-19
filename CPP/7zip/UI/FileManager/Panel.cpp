@@ -90,7 +90,7 @@ static LOGFONTW g_ListZoomBaseLogFont;
 static bool g_ListZoomBaseLogFontInitialized = false;
 static HFONT g_ListZoomFonts[Z7_ARRAY_SIZE(kListZoomLevels)] = {};
 
-static HFONT GetListZoomFont(HFONT sourceFont, UInt32 zoom)
+HFONT GetListZoomFont(HFONT sourceFont, UInt32 zoom)
 {
   unsigned index = 0;
   const unsigned count = Z7_ARRAY_SIZE(kListZoomLevels);
@@ -128,6 +128,11 @@ static HFONT GetListZoomFont(HFONT sourceFont, UInt32 zoom)
     g_ListZoomFonts[index] = ::CreateFontIndirectW(&fontInfo);
   }
   return g_ListZoomFonts[index];
+}
+
+HFONT GetCurrentListZoomFont(HFONT sourceFont)
+{
+  return GetListZoomFont(sourceFont, g_App.GetListZoom());
 }
 
 // static const int kCreateFolderID = 101;
