@@ -1,0 +1,18 @@
+#define IDD_FIND  7900
+
+#define IDT_FIND_NAME        100
+#define IDC_FIND_NAME        101
+#define IDX_FIND_SUBFOLDERS  102
+#define IDX_FIND_ARCHIVES    103
+#define IDT_FIND_LOCATION    104
+#define IDE_FIND_LOCATION    105
+#define IDB_FIND_BROWSE      106
+
+// progress window of search
+#define IDD_FIND_PROGRESS  7901
+
+#define IDT_FIND_PROGRESS_STATUS  110
+#define IDT_FIND_PROGRESS_FOLDER  111
+#define IDT_FIND_PROGRESS_FOUND   112
+#define IDL_FIND_PROGRESS_LIST    113
+#define IDT_FIND_PROGRESS_LOCATION 114
