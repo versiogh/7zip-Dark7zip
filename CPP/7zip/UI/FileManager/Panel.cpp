@@ -706,10 +706,19 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
   const int buttonsWidth = 2 * kZoomButtonWidth + kZoomButtonGap;
   const int buttonsX = MyMax(xSize - buttonsWidth - 2, 0);
   if (::IsWindow(_zoomOutButton))
+  {
     ::MoveWindow(_zoomOutButton, buttonsX, buttonY, kZoomButtonWidth, buttonHeight, TRUE);
+    // Keep the zoom buttons above the status bar in the child-window Z order.
+    ::SetWindowPos(_zoomOutButton, HWND_TOP, 0, 0, 0, 0,
+        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+  }
   if (::IsWindow(_zoomInButton))
+  {
     ::MoveWindow(_zoomInButton, buttonsX + kZoomButtonWidth + kZoomButtonGap,
         buttonY, kZoomButtonWidth, buttonHeight, TRUE);
+    ::SetWindowPos(_zoomInButton, HWND_TOP, 0, 0, 0, 0,
+        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+  }
   // _statusBar2.MoveWindow(0, kHeaderSize + yListViewSize + kStatusBarSize, xSize, kStatusBar2Size);
   // _statusBar.MoveWindow(0, 100, xSize, kStatusBarSize);
   // _statusBar2.MoveWindow(0, 200, xSize, kStatusBar2Size);
