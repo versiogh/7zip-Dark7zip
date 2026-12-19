@@ -147,6 +147,43 @@ bool CListViewDialog::OnInit()
     _listView.SetColumnWidthAuto(1);
   StringsWereChanged = false;
 
+  // Search results can use a wider dialog when the list font is enlarged.
+  // Limit the growth to 30% and keep the dialog centered.
+  if (ScaleWidthWithFont && CustomFont)
+  {
+    LOGFONT fontInfo;
+    LOGFONT baseFontInfo;
+    memset(&fontInfo, 0, sizeof(fontInfo));
+    memset(&baseFontInfo, 0, sizeof(baseFontInfo));
+    const bool haveFont = ::GetObject(CustomFont, sizeof(fontInfo), &fontInfo) == sizeof(fontInfo);
+    HFONT baseFont = (HFONT)::GetStockObject(DEFAULT_GUI_FONT);
+    const bool haveBaseFont = baseFont
+        && ::GetObject(baseFont, sizeof(baseFontInfo), &baseFontInfo) == sizeof(baseFontInfo);
+    if (haveFont && haveBaseFont)
+    {
+      int fontHeight = fontInfo.lfHeight;
+      int baseHeight = baseFontInfo.lfHeight;
+      if (fontHeight < 0) fontHeight = -fontHeight;
+      if (baseHeight < 0) baseHeight = -baseHeight;
+      if (fontHeight > baseHeight && baseHeight > 0)
+      {
+        double scale = (double)fontHeight / (double)baseHeight;
+        if (scale > 1.30)
+          scale = 1.30;
+        RECT rect;
+        if (::GetWindowRect(*this, &rect))
+        {
+          const int oldWidth = rect.right - rect.left;
+          const int oldHeight = rect.bottom - rect.top;
+          const int newWidth = (int)(oldWidth * scale + 0.5);
+          const int left = rect.left - (newWidth - oldWidth) / 2;
+          ::SetWindowPos(*this, NULL, left, rect.top, newWidth, oldHeight,
+              SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+      }
+    }
+  }
+
   NormalizeSize();
   return CModalDialog::OnInit();
 }
