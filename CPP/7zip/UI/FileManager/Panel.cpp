@@ -1339,6 +1339,29 @@ static UString GetEasyExtractFileName(const UString &path)
   return UString(path.Ptr((unsigned)(path.ReverseFind_PathSepar() + 1)));
 }
 
+static bool IsEasyExtractArchive(const UString &path)
+{
+  const UString name = GetEasyExtractFileName(path);
+  const int dotPos = name.ReverseFind_Dot();
+  if (dotPos < 0)
+    return false;
+  const UString extension(name.Ptr((unsigned)dotPos));
+  static const wchar_t * const kExtensions[] = {
+    L".7z", L".zip", L".zipx", L".rar", L".cab", L".arj", L".lzh",
+    L".chm", L".chi", L".chq", L".chw", L".hxs", L".iso", L".udf",
+    L".wim", L".xar", L".msi", L".msp", L".xz", L".bz2", L".bzip2",
+    L".gz", L".gzip", L".tar", L".tgz", L".tbz", L".tbz2", L".txz",
+    L".taz", L".tlz", L".tzst", L".z", L".lz", L".lzma", L".lzma86",
+    L".cpio", L".cramfs", L".dmg", L".ext", L".fat", L".gpt", L".hfs",
+    L".ihex", L".mbr", L".nsis", L".ntfs", L".qcow2", L".rpm",
+    L".squashfs", L".vdi", L".vhd", L".vhdx", L".vmdk", L".zst"
+  };
+  for (unsigned i = 0; i < Z7_ARRAY_SIZE(kExtensions); ++i)
+    if (extension.IsEqualTo_NoCase(kExtensions[i]))
+      return true;
+  return false;
+}
+
 static void OpenEasyExtractFolder(const UString &folder)
 {
   const DWORD attrib = ::GetFileAttributesW(folder);
@@ -1369,8 +1392,6 @@ void CPanel::EasyExtract()
     MessageBox_Error_LangID(IDS_SELECT_FILES);
     return;
   }
-  if (!g_CodecsObj)
-    LoadGlobalCodecs();
   UStringVector allPaths;
   GetFilePaths(indices, allPaths);
   FOR_VECTOR (i, allPaths)
@@ -1379,7 +1400,7 @@ void CPanel::EasyExtract()
     const DWORD attrib = ::GetFileAttributesW(path);
     if (attrib == INVALID_FILE_ATTRIBUTES || (attrib & FILE_ATTRIBUTE_DIRECTORY) != 0)
       continue;
-    if (g_CodecsObj && g_CodecsObj->FindFormatForArchiveName(path) >= 0)
+    if (IsEasyExtractArchive(path))
       paths.Add(path);
   }
   if (paths.IsEmpty())
