@@ -124,6 +124,21 @@
 #define IDB_TOOLBAR_MODERN4_24              326
 #define IDB_TOOLBAR_MODERN4_48              327
 
+#define IDB_DARK7ZIP_ADD_48                 830
+#define IDB_DARK7ZIP_EXTRACT_48              831
+#define IDB_DARK7ZIP_TEST_48                 832
+#define IDB_DARK7ZIP_COPY_48                 833
+#define IDB_DARK7ZIP_MOVE_48                 834
+#define IDB_DARK7ZIP_DELETE_48               835
+#define IDB_DARK7ZIP_INFO_48                 836
+#define IDB_DARK7ZIP_ADD_24                 837
+#define IDB_DARK7ZIP_EXTRACT_24              838
+#define IDB_DARK7ZIP_TEST_24                 839
+#define IDB_DARK7ZIP_COPY_24                 840
+#define IDB_DARK7ZIP_MOVE_24                 841
+#define IDB_DARK7ZIP_DELETE_24               842
+#define IDB_DARK7ZIP_INFO_24                 843
+
 #define IDM_VIEW_TIME_POPUP      760
 #define IDM_VIEW_TIME            761
 #define IDM_VIEW_TIME_UTC        799
