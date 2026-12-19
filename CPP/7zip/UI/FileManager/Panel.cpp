@@ -795,7 +795,7 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
   if (_listView.GetItemCount() > 0)
   {
     RECT firstItemRect;
-    if (::ListView_GetItemRect((HWND)_listView, 0, &firstItemRect, LVIR_BOUNDS))
+    if (ListView_GetItemRect((HWND)_listView, 0, &firstItemRect, LVIR_BOUNDS))
       blankAreaHeight = RECT_SIZE_Y(firstItemRect);
   }
   blankAreaHeight = MyMin(blankAreaHeight, yListViewSize);
