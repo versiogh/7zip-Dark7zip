@@ -1010,8 +1010,9 @@ void CPanel::SetListZoom(UInt32 zoom)
     _listZoomFontsInitialized = true;
   }
 
-  if (zoom == _listZoomPercent)
-    return;
+  // Always reapply the requested zoom instead of trusting the cached
+  // percentage alone. The app persists the global value independently, and
+  // reapplying also repairs a panel whose control font has become stale.
 
   // Use the system GUI font only as a scaling source when the control has no
   // explicit base font. Do not store it as the original font.
@@ -1027,18 +1028,17 @@ void CPanel::SetListZoom(UInt32 zoom)
   HFONT newHeaderFont = (header && zoom != 100)
       ? CreateListZoomFont(headerScalingFont, zoom) : NULL;
 
-  // Switch fonts without asking the controls to paint synchronously yet.
-  // Keep the previous HFONT objects alive until both controls have completed
-  // a synchronous repaint; otherwise a delayed paint can reference a deleted
-  // font and leave the list/header visually stale after repeated zoom clicks.
-  ::SendMessage(list, WM_SETFONT,
-      (WPARAM)(zoom == 100 ? _listZoomBaseFont : (newListFont ? newListFont : listScalingFont)), FALSE);
-  if (::IsWindow(header))
-    ::SendMessage(header, WM_SETFONT,
-        (WPARAM)(zoom == 100 ? _headerZoomBaseFont : (newHeaderFont ? newHeaderFont : headerScalingFont)), FALSE);
-
+  // Keep the old font handles alive until WM_SETFONT has synchronously
+  // repainted the controls and the new font handles are installed.
   HFONT oldListFont = _listZoomFont;
   HFONT oldHeaderFont = _headerZoomFont;
+
+  ::SendMessage(list, WM_SETFONT,
+      (WPARAM)(zoom == 100 ? _listZoomBaseFont : (newListFont ? newListFont : listScalingFont)), TRUE);
+  if (::IsWindow(header))
+    ::SendMessage(header, WM_SETFONT,
+        (WPARAM)(zoom == 100 ? _headerZoomBaseFont : (newHeaderFont ? newHeaderFont : headerScalingFont)), TRUE);
+
   _listZoomFont = newListFont;
   _headerZoomFont = newHeaderFont;
   _listZoomPercent = zoom;
