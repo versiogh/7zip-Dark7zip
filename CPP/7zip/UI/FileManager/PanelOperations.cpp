@@ -1185,6 +1185,7 @@ void CPanel::FindFiles()
 
   CListViewDialog lv;
   lv.CustomFont = GetCurrentListZoomFont((HFONT)::GetStockObject(DEFAULT_GUI_FONT));
+  lv.ScaleWidthWithFont = true;
   lv.NumColumns = 2;
   lv.SelectFirst = true;
   lv.EnterIsOK = true;
