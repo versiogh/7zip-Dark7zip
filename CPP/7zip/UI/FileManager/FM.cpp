@@ -931,6 +931,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     {
       g_HWND = hWnd;
       g_App.SetAlwaysOnTop(ReadAlwaysOnTop());
+      g_App.SetParentFolderStripEnabled(ReadParentFolderStrip());
       /*
       INITCOMMONCONTROLSEX icex;
       icex.dwSize = sizeof(INITCOMMONCONTROLSEX);
