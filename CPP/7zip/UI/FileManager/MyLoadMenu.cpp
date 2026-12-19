@@ -440,6 +440,7 @@ void OnMenuActivating(HWND /* hWnd */, HMENU hMenu, int position)
     menu.CheckItemByID(IDM_VIEW_TOOLBARS_ICON_MODERN4, g_App.ToolbarIconStyle == 4);
     menu.CheckItemByID(IDM_VIEW_AUTO_REFRESH, g_App.Get_AutoRefresh_Mode());
     menu.CheckItemByID(IDM_VIEW_ALWAYS_ON_TOP, g_App.AlwaysOnTop);
+    menu.CheckItemByID(IDM_VIEW_PARENT_FOLDER_STRIP, g_App.ParentFolderStripEnabled);
     // menu.CheckItemByID(IDM_VIEW_SHOW_STREAMS, g_App.Get_ShowNtfsStrems_Mode());
     // menu.CheckItemByID(IDM_VIEW_SHOW_DELETED, g_App.ShowDeletedFiles);
 
@@ -895,6 +896,7 @@ bool OnMenuCommand(HWND hWnd, unsigned id)
     case IDM_VIEW_REFRESH:        g_App.RefreshView(); break;
     case IDM_VIEW_AUTO_REFRESH:   g_App.Change_AutoRefresh_Mode(); break;
     case IDM_VIEW_ALWAYS_ON_TOP:  g_App.SetAlwaysOnTop(!g_App.AlwaysOnTop); break;
+    case IDM_VIEW_PARENT_FOLDER_STRIP: g_App.SetParentFolderStripEnabled(!g_App.ParentFolderStripEnabled); break;
 
     // case IDM_VIEW_SHOW_STREAMS:     g_App.Change_ShowNtfsStrems_Mode(); break;
     /*
