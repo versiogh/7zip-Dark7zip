@@ -24,6 +24,7 @@ public:
   UString Column0Title;
   UString Column1Title;
   HFONT CustomFont;
+  bool ScaleWidthWithFont;
   
   bool SelectFirst;
   bool EnterIsOK;
@@ -40,6 +41,7 @@ public:
 
   CListViewDialog():
     CustomFont(NULL),
+    ScaleWidthWithFont(false),
     SelectFirst(false),
     EnterIsOK(false),
     DeleteIsAllowed(false),
