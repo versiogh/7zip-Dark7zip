@@ -69,6 +69,7 @@ public:
   bool ShowArchiveToolbar;
   bool ShowButtonsLables;
   bool LargeButtons;
+  int ToolbarIconStyle;
 
   CAppState AppState;
   CPanelCallbackImp m_PanelCallbackImp[kNumPanelsMax];
@@ -254,6 +255,7 @@ public:
   void ReadToolbar()
   {
     const UInt32 mask = ReadToolbarsMask();
+    ToolbarIconStyle = ReadToolbarIconStyle();
     if (mask & ((UInt32)1 << 31))
     {
       ShowButtonsLables = !g_IsSmallScreen;
@@ -279,6 +281,14 @@ public:
   }
   
   void SaveToolbarChanges();
+  void SetToolbarIconStyle(int style)
+  {
+    if (style < 0 || style > 4 || ToolbarIconStyle == style)
+      return;
+    ToolbarIconStyle = style;
+    SaveToolbarIconStyle((UInt32)style);
+    SaveToolbarChanges();
+  }
 
   void SwitchStandardToolbar()
   {

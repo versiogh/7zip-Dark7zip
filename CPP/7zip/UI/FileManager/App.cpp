@@ -195,10 +195,41 @@ HRESULT CApp::CreateOnePanel(unsigned panelIndex, const UString &mainPath, const
 }
 
 
+static HBITMAP LoadToolbarStyleBitmap(int iconStyle, bool largeButtons)
+{
+  UINT resID = 0;
+  switch (iconStyle)
+  {
+    case 1: resID = largeButtons ? IDB_TOOLBAR_MODERN1_48 : IDB_TOOLBAR_MODERN1_24; break;
+    case 2: resID = largeButtons ? IDB_TOOLBAR_MODERN2_48 : IDB_TOOLBAR_MODERN2_24; break;
+    case 3: resID = largeButtons ? IDB_TOOLBAR_MODERN3_48 : IDB_TOOLBAR_MODERN3_24; break;
+    case 4: resID = largeButtons ? IDB_TOOLBAR_MODERN4_48 : IDB_TOOLBAR_MODERN4_24; break;
+    default: return NULL;
+  }
+  return (HBITMAP)::LoadImage(g_hInstance, MAKEINTRESOURCE(resID),
+      IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
+}
+
+static int GetToolbarStyleImageIndex(int commandID)
+{
+  switch (commandID)
+  {
+    case kMenuCmdID_Toolbar_Add: return 0;
+    case kMenuCmdID_Toolbar_Extract: return 1;
+    case kMenuCmdID_Toolbar_Test: return 2;
+    case IDM_DELETE: return 4;
+    case IDM_PROPERTIES: return 7;
+    case IDM_COPY_TO: return 9;
+    case IDM_MOVE_TO: return 10;
+    default: return -1;
+  }
+}
+
 static void CreateToolbar(HWND parent,
     NControl::CImageList &imageList,
     NControl::CToolBar &toolBar,
-    bool largeButtons)
+    bool largeButtons,
+    int iconStyle)
 {
   toolBar.Attach(::CreateWindowEx(0, TOOLBARCLASSNAME, NULL, 0
       | WS_CHILD
@@ -218,10 +249,19 @@ static void CreateToolbar(HWND parent,
   // backward compatibility.
   toolBar.ButtonStructSize();
 
-  imageList.Create(
-      largeButtons ? 48: 24,
-      largeButtons ? 36: 24,
-      ILC_MASK | ILC_COLOR32, 0, 0);
+  const unsigned imageSize = largeButtons ? 48 : 24;
+  const unsigned imageHeight = (iconStyle == 0 && largeButtons) ? 36 : imageSize;
+  imageList.Create((int)imageSize, (int)imageHeight,
+      iconStyle == 0 ? ILC_MASK | ILC_COLOR32 : ILC_COLOR32, 0, 0);
+  if (iconStyle != 0)
+  {
+    HBITMAP strip = LoadToolbarStyleBitmap(iconStyle, largeButtons);
+    if (strip)
+    {
+      imageList.Add(strip);
+      ::DeleteObject(strip);
+    }
+  }
   toolBar.SetImageList(0, imageList);
 }
 
@@ -275,7 +315,7 @@ static void SetButtonText(int commandID, UString &s)
 static void AddButton(
     NControl::CImageList &imageList,
     NControl::CToolBar &toolBar,
-    const CButtonInfo &butInfo, bool showText, bool large)
+    const CButtonInfo &butInfo, bool showText, bool large, int iconStyle)
 {
   TBBUTTON but;
   but.iBitmap = 0;
@@ -289,15 +329,23 @@ static void AddButton(
   if (showText)
     but.iString = (INT_PTR)(LPCWSTR)s;
 
-  but.iBitmap = imageList.GetImageCount();
-  HBITMAP b = ::LoadBitmap(g_hInstance,
-      large ?
-      MAKEINTRESOURCE(butInfo.BitmapResID):
-      MAKEINTRESOURCE(butInfo.Bitmap2ResID));
-  if (b)
+  if (iconStyle != 0)
   {
-    imageList.AddMasked(b, RGB(255, 0, 255));
-    ::DeleteObject(b);
+    const int imageIndex = GetToolbarStyleImageIndex(butInfo.CommandID);
+    but.iBitmap = imageIndex >= 0 ? imageIndex : 0;
+  }
+  else
+  {
+    but.iBitmap = imageList.GetImageCount();
+    HBITMAP b = ::LoadBitmap(g_hInstance,
+        large ?
+        MAKEINTRESOURCE(butInfo.BitmapResID):
+        MAKEINTRESOURCE(butInfo.Bitmap2ResID));
+    if (b)
+    {
+      imageList.AddMasked(b, RGB(255, 0, 255));
+      ::DeleteObject(b);
+    }
   }
   #ifdef _UNICODE
   toolBar.AddButton(1, &but);
@@ -314,14 +362,14 @@ void CApp::ReloadToolbars()
 
   if (ShowArchiveToolbar || ShowStandardToolbar)
   {
-    CreateToolbar(_window, _buttonsImageList, _toolBar, LargeButtons);
+    CreateToolbar(_window, _buttonsImageList, _toolBar, LargeButtons, ToolbarIconStyle);
     unsigned i;
     if (ShowArchiveToolbar)
       for (i = 0; i < Z7_ARRAY_SIZE(g_ArchiveButtons); i++)
-        AddButton(_buttonsImageList, _toolBar, g_ArchiveButtons[i], ShowButtonsLables, LargeButtons);
+        AddButton(_buttonsImageList, _toolBar, g_ArchiveButtons[i], ShowButtonsLables, LargeButtons, ToolbarIconStyle);
     if (ShowStandardToolbar)
       for (i = 0; i < Z7_ARRAY_SIZE(g_StandardButtons); i++)
-        AddButton(_buttonsImageList, _toolBar, g_StandardButtons[i], ShowButtonsLables, LargeButtons);
+        AddButton(_buttonsImageList, _toolBar, g_StandardButtons[i], ShowButtonsLables, LargeButtons, ToolbarIconStyle);
 
     dmlib::setDarkLineAbovePanelToolbar(_toolBar);
     dmlib::setDarkTooltips(_toolBar, static_cast<int>(dmlib::ToolTipsType::toolbar));

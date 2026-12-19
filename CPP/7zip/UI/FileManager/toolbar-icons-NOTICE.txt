@@ -1,0 +1,6 @@
+Toolbar icon resources
+
+The Modern 1, Modern 2, Modern 3 and Modern 4 toolbar bitmap strips are derived from saturn76-source/7zip-modern-ui, branch Modern-UI:
+https://github.com/saturn76-source/7zip-modern-ui
+
+The upstream project identifies its Modern UI modifications by saturn76-source as being under the same license as 7-Zip. See DOC/License.txt in the upstream project and the license files distributed with this 7-Zip source tree for the applicable terms. These strips are integrated application resources; no external icon packs are loaded at runtime.

@@ -120,6 +120,12 @@ BEGIN
       MY_MENUITEM_SEPARATOR
       MENUITEM "Large Buttons",             IDM_VIEW_TOOLBARS_LARGE_BUTTONS
       MENUITEM "Show Buttons Text",         IDM_VIEW_TOOLBARS_SHOW_BUTTONS_TEXT
+      MY_MENUITEM_SEPARATOR
+      MENUITEM "Classic Icons",              IDM_VIEW_TOOLBARS_ICON_CLASSIC
+      MENUITEM "Modern 1 Icons",             IDM_VIEW_TOOLBARS_ICON_MODERN1
+      MENUITEM "Modern 2 Icons",             IDM_VIEW_TOOLBARS_ICON_MODERN2
+      MENUITEM "Modern 3 Icons",             IDM_VIEW_TOOLBARS_ICON_MODERN3
+      MENUITEM "Modern 4 Icons",             IDM_VIEW_TOOLBARS_ICON_MODERN4
     END
     MENUITEM "Open Root Folder\t\\",        IDM_OPEN_ROOT_FOLDER
     MENUITEM "Up One Level\tBackspace",     IDM_OPEN_PARENT_FOLDER
@@ -200,6 +206,16 @@ IDB_INFO2      BITMAP  "../../../../DarkMode/7zRes/Icons/Info2.bmp"
 
 IDB_VIEW_PARENTFOLDER  BITMAP "../../../../DarkMode/7zRes/Icons/ViewParentFolder.bmp"
 #endif
+
+// Modern toolbar icon strips adapted from saturn76-source/7zip-modern-ui.
+IDB_TOOLBAR_MODERN1_24 BITMAP "../../UI/FileManager/ToolbarModern1_24.bmp"
+IDB_TOOLBAR_MODERN1_48 BITMAP "../../UI/FileManager/ToolbarModern1_48.bmp"
+IDB_TOOLBAR_MODERN2_24 BITMAP "../../UI/FileManager/ToolbarModern2_24.bmp"
+IDB_TOOLBAR_MODERN2_48 BITMAP "../../UI/FileManager/ToolbarModern2_48.bmp"
+IDB_TOOLBAR_MODERN3_24 BITMAP "../../UI/FileManager/ToolbarModern3_24.bmp"
+IDB_TOOLBAR_MODERN3_48 BITMAP "../../UI/FileManager/ToolbarModern3_48.bmp"
+IDB_TOOLBAR_MODERN4_24 BITMAP "../../UI/FileManager/ToolbarModern4_24.bmp"
+IDB_TOOLBAR_MODERN4_48 BITMAP "../../UI/FileManager/ToolbarModern4_48.bmp"
 
 STRINGTABLE
 BEGIN

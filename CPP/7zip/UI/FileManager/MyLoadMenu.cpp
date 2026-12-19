@@ -433,6 +433,11 @@ void OnMenuActivating(HWND /* hWnd */, HMENU hMenu, int position)
     menu.CheckItemByID(IDM_VIEW_STANDARD_TOOLBAR, g_App.ShowStandardToolbar);
     menu.CheckItemByID(IDM_VIEW_TOOLBARS_LARGE_BUTTONS, g_App.LargeButtons);
     menu.CheckItemByID(IDM_VIEW_TOOLBARS_SHOW_BUTTONS_TEXT, g_App.ShowButtonsLables);
+    menu.CheckItemByID(IDM_VIEW_TOOLBARS_ICON_CLASSIC, g_App.ToolbarIconStyle == 0);
+    menu.CheckItemByID(IDM_VIEW_TOOLBARS_ICON_MODERN1, g_App.ToolbarIconStyle == 1);
+    menu.CheckItemByID(IDM_VIEW_TOOLBARS_ICON_MODERN2, g_App.ToolbarIconStyle == 2);
+    menu.CheckItemByID(IDM_VIEW_TOOLBARS_ICON_MODERN3, g_App.ToolbarIconStyle == 3);
+    menu.CheckItemByID(IDM_VIEW_TOOLBARS_ICON_MODERN4, g_App.ToolbarIconStyle == 4);
     menu.CheckItemByID(IDM_VIEW_AUTO_REFRESH, g_App.Get_AutoRefresh_Mode());
     // menu.CheckItemByID(IDM_VIEW_SHOW_STREAMS, g_App.Get_ShowNtfsStrems_Mode());
     // menu.CheckItemByID(IDM_VIEW_SHOW_DELETED, g_App.ShowDeletedFiles);
@@ -905,6 +910,11 @@ bool OnMenuCommand(HWND hWnd, unsigned id)
 
     case IDM_VIEW_TOOLBARS_SHOW_BUTTONS_TEXT: g_App.SwitchButtonsLables(); break;
     case IDM_VIEW_TOOLBARS_LARGE_BUTTONS:     g_App.SwitchLargeButtons(); break;
+    case IDM_VIEW_TOOLBARS_ICON_CLASSIC:      g_App.SetToolbarIconStyle(0); break;
+    case IDM_VIEW_TOOLBARS_ICON_MODERN1:      g_App.SetToolbarIconStyle(1); break;
+    case IDM_VIEW_TOOLBARS_ICON_MODERN2:      g_App.SetToolbarIconStyle(2); break;
+    case IDM_VIEW_TOOLBARS_ICON_MODERN3:      g_App.SetToolbarIconStyle(3); break;
+    case IDM_VIEW_TOOLBARS_ICON_MODERN4:      g_App.SetToolbarIconStyle(4); break;
 
     case IDM_VIEW_TIME_UTC:
       g_Timestamp_Show_UTC = !g_Timestamp_Show_UTC;
