@@ -948,6 +948,7 @@ public:
   void EasyExtract();
   void EasyExtractFiles(const UStringVector &paths);
   void TestArchives();
+  void FindFiles();
 
   void Get_ZoneId_Stream_from_ParentFolders(CByteBuffer &buf);
 
