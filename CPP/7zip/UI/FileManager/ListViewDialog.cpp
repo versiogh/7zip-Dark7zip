@@ -68,6 +68,11 @@ bool CListViewDialog::OnInit()
   columnInfo.iSubItem = 0;
   columnInfo.cx = kWidth;
   columnInfo.pszText = NULL; // (TCHAR *)(const TCHAR *)""; // "Property"
+  if (!Column0Title.IsEmpty())
+  {
+    columnInfo.mask |= LVCF_TEXT;
+    columnInfo.pszText = (LPWSTR)(const wchar_t *)Column0Title;
+  }
 
   if (NumColumns > 1)
   {
@@ -93,7 +98,12 @@ bool CListViewDialog::OnInit()
     // columnInfo.fmt = LVCFMT_LEFT;
     columnInfo.cx = kWidth - columnInfo.cx;
     columnInfo.iSubItem = 1;
-    // columnInfo.pszText = NULL; // (TCHAR *)(const TCHAR *)""; // "Value"
+    columnInfo.pszText = NULL;
+    if (!Column1Title.IsEmpty())
+    {
+      columnInfo.mask |= LVCF_TEXT;
+      columnInfo.pszText = (LPWSTR)(const wchar_t *)Column1Title;
+    }
     _listView.InsertColumn(1, &columnInfo);
   }
 
