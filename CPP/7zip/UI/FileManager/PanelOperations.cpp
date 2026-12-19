@@ -29,6 +29,8 @@ HRESULT LoadGlobalCodecs();
 #include "FormatUtils.h"
 #include "LangUtils.h"
 #include "Panel.h"
+
+HFONT GetCurrentListZoomFont(HFONT sourceFont);
 #include "UpdateCallback100.h"
 
 #include "resource.h"
@@ -1182,6 +1184,7 @@ void CPanel::FindFiles()
     ::MessageBoxW(GetParent(), LangString(IDS_FIND_TOO_MANY), LangString(IDS_FIND_TITLE), MB_OK | MB_ICONINFORMATION);
 
   CListViewDialog lv;
+  lv.CustomFont = GetCurrentListZoomFont((HFONT)::GetStockObject(DEFAULT_GUI_FONT));
   lv.NumColumns = 2;
   lv.SelectFirst = true;
   lv.EnterIsOK = true;
