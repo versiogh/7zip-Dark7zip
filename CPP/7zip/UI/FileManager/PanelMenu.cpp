@@ -41,12 +41,9 @@ static HWND g_PropertiesDialogHwnd = NULL;
 static bool g_WaitingForPropertiesDialog = false;
 
 static void CALLBACK PropertiesDialogWinEventProc(
-    HWINEVENTHOOK hook, DWORD event, HWND hwnd, LONG idObject, LONG idChild,
-    DWORD idEventThread, DWORD dwmsEventTime)
+    HWINEVENTHOOK, DWORD event, HWND hwnd, LONG idObject, LONG,
+    DWORD, DWORD)
 {
-  UNUSED_VAR(idChild);
-  UNUSED_VAR(idEventThread);
-  UNUSED_VAR(dwmsEventTime);
 
   if (!g_WaitingForPropertiesDialog || !hwnd ||
       idObject != OBJID_WINDOW || !g_HWND)
