@@ -20,6 +20,9 @@ void ReadReg_VerCtrlPath(UString &path);
 UInt32 ReadListZoom();
 void SaveListZoom(UInt32 zoom);
 
+bool ReadAlwaysOnTop();
+void SaveAlwaysOnTop(bool enabled);
+
 struct CFmSettings
 {
   bool ShowDots;
