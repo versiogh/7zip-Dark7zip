@@ -65,22 +65,49 @@ static UInt32 GetAdjacentListZoom(UInt32 current, bool zoomIn)
 
 static DWORD kStyles[4] = { LVS_ICON, LVS_SMALLICON, LVS_LIST, LVS_REPORT };
 
-static HFONT CreateListZoomFont(HFONT baseFont, UInt32 zoom)
+// Cache zoom fonts for the lifetime of the process. Reusing these handles
+// avoids replacing and deleting a font while either panel or its header may
+// still be painting with it.
+static LOGFONTW g_ListZoomBaseLogFont;
+static bool g_ListZoomBaseLogFontInitialized = false;
+static HFONT g_ListZoomFonts[Z7_ARRAY_SIZE(kListZoomLevels)] = {};
+
+static HFONT GetListZoomFont(HFONT sourceFont, UInt32 zoom)
 {
-  if (!baseFont || zoom == 100)
+  unsigned index = 0;
+  const unsigned count = Z7_ARRAY_SIZE(kListZoomLevels);
+  for (; index < count; ++index)
+    if (kListZoomLevels[index] == zoom)
+      break;
+  if (index == count || zoom == 100)
     return NULL;
 
-  LOGFONT fontInfo;
-  if (!::GetObject(baseFont, sizeof(fontInfo), &fontInfo))
-    return NULL;
+  if (!g_ListZoomBaseLogFontInitialized)
+  {
+    memset(&g_ListZoomBaseLogFont, 0, sizeof(g_ListZoomBaseLogFont));
+    if (!sourceFont
+        || ::GetObjectW(sourceFont, sizeof(g_ListZoomBaseLogFont),
+            &g_ListZoomBaseLogFont) != sizeof(g_ListZoomBaseLogFont))
+    {
+      if (!::SystemParametersInfoW(SPI_GETICONTITLELOGFONT,
+          sizeof(g_ListZoomBaseLogFont), &g_ListZoomBaseLogFont, 0))
+        ::GetObjectW(::GetStockObject(DEFAULT_GUI_FONT),
+            sizeof(g_ListZoomBaseLogFont), &g_ListZoomBaseLogFont);
+    }
+    g_ListZoomBaseLogFontInitialized = true;
+  }
 
-  fontInfo.lfHeight = ::MulDiv(fontInfo.lfHeight, (int)zoom, 100);
-  if (fontInfo.lfHeight == 0)
-    fontInfo.lfHeight = -1;
-  if (fontInfo.lfWidth != 0)
-    fontInfo.lfWidth = ::MulDiv(fontInfo.lfWidth, (int)zoom, 100);
-
-  return ::CreateFontIndirect(&fontInfo);
+  if (!g_ListZoomFonts[index])
+  {
+    LOGFONTW fontInfo = g_ListZoomBaseLogFont;
+    fontInfo.lfHeight = ::MulDiv(fontInfo.lfHeight, (int)zoom, 100);
+    if (fontInfo.lfHeight == 0)
+      fontInfo.lfHeight = -1;
+    if (fontInfo.lfWidth != 0)
+      fontInfo.lfWidth = ::MulDiv(fontInfo.lfWidth, (int)zoom, 100);
+    g_ListZoomFonts[index] = ::CreateFontIndirectW(&fontInfo);
+  }
+  return g_ListZoomFonts[index];
 }
 
 // static const int kCreateFolderID = 101;
@@ -986,16 +1013,13 @@ void CPanel::SetListZoom(UInt32 zoom)
     ::EnableWindow(_zoomOutButton, zoom > kListZoomLevels[0]);
   if (::IsWindow(_zoomInButton))
     ::EnableWindow(_zoomInButton,
-        zoom < kListZoomLevels[sizeof(kListZoomLevels) / sizeof(kListZoomLevels[0]) - 1]);
+        zoom < kListZoomLevels[Z7_ARRAY_SIZE(kListZoomLevels) - 1]);
 
   HWND list = static_cast<HWND>(_listView);
   if (!::IsWindow(list))
     return;
 
-  // At the default zoom, leave the original control/theme font untouched.
-  // Some themed list views return NULL from WM_GETFONT and rely on custom
-  // drawing or the common-control default; forcing DEFAULT_GUI_FONT changes
-  // their original appearance.
+  // Keep the original 100% appearance untouched until zoom is actually used.
   if (!_listZoomFontsInitialized && zoom == 100)
   {
     _listZoomPercent = 100;
@@ -1006,53 +1030,47 @@ void CPanel::SetListZoom(UInt32 zoom)
   if (!_listZoomFontsInitialized)
   {
     _listZoomBaseFont = (HFONT)::SendMessage(list, WM_GETFONT, 0, 0);
-    _headerZoomBaseFont = header ? (HFONT)::SendMessage(header, WM_GETFONT, 0, 0) : NULL;
+    _headerZoomBaseFont = header
+        ? (HFONT)::SendMessage(header, WM_GETFONT, 0, 0) : NULL;
     _listZoomFontsInitialized = true;
   }
 
-  // Always reapply the requested zoom instead of trusting the cached
-  // percentage alone. The app persists the global value independently, and
-  // reapplying also repairs a panel whose control font has become stale.
+  // Modern UI's implementation uses a stable LOGFONT description and keeps
+  // generated fonts alive. Do the same here: never destroy a font that may
+  // still be referenced by either panel or by a header during repaint.
+  HFONT zoomFont = GetListZoomFont(_listZoomBaseFont, zoom);
+  HFONT listFont = zoom == 100 ? _listZoomBaseFont : zoomFont;
+  HFONT headerFont = zoom == 100 ? _headerZoomBaseFont : zoomFont;
 
-  // Use the system GUI font only as a scaling source when the control has no
-  // explicit base font. Do not store it as the original font.
-  HFONT listScalingFont = _listZoomBaseFont;
-  if (!listScalingFont)
-    listScalingFont = (HFONT)::GetStockObject(DEFAULT_GUI_FONT);
-
-  HFONT headerScalingFont = _headerZoomBaseFont;
-  if (!headerScalingFont)
-    headerScalingFont = listScalingFont;
-
-  HFONT newListFont = zoom == 100 ? NULL : CreateListZoomFont(listScalingFont, zoom);
-  HFONT newHeaderFont = (header && zoom != 100)
-      ? CreateListZoomFont(headerScalingFont, zoom) : NULL;
-
-  // Keep the old font handles alive until WM_SETFONT has synchronously
-  // repainted the controls and the new font handles are installed.
-  HFONT oldListFont = _listZoomFont;
-  HFONT oldHeaderFont = _headerZoomFont;
-
-  ::SendMessage(list, WM_SETFONT,
-      (WPARAM)(zoom == 100 ? _listZoomBaseFont : (newListFont ? newListFont : listScalingFont)), TRUE);
+  ::SendMessage(list, WM_SETFONT, (WPARAM)listFont, FALSE);
   if (::IsWindow(header))
-    ::SendMessage(header, WM_SETFONT,
-        (WPARAM)(zoom == 100 ? _headerZoomBaseFont : (newHeaderFont ? newHeaderFont : headerScalingFont)), TRUE);
+    ::SendMessage(header, WM_SETFONT, (WPARAM)headerFont, TRUE);
 
-  _listZoomFont = newListFont;
-  _headerZoomFont = newHeaderFont;
   _listZoomPercent = zoom;
 
-  ::RedrawWindow(list, NULL, NULL,
-      RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW | RDW_ALLCHILDREN);
-  if (::IsWindow(header))
-    ::RedrawWindow(header, NULL, NULL,
-        RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW);
+  // The list-view header recalculates its height when the list-view size
+  // changes. Nudge the height by one pixel and restore it to force that
+  // recalculation after changing the font.
+  RECT rect;
+  if (::GetWindowRect(list, &rect))
+  {
+    POINT point = { rect.left, rect.top };
+    HWND parent = ::GetParent(list);
+    if (::ScreenToClient(parent, &point))
+    {
+      const int width = rect.right - rect.left;
+      const int height = rect.bottom - rect.top;
+      const UINT flags = SWP_NOZORDER | SWP_NOACTIVATE;
+      ::SetWindowPos(list, NULL, point.x, point.y, width, height + 1, flags);
+      ::SetWindowPos(list, NULL, point.x, point.y, width, height, flags);
+    }
+  }
 
-  if (oldListFont)
-    ::DeleteObject(oldListFont);
-  if (oldHeaderFont)
-    ::DeleteObject(oldHeaderFont);
+  header = ListView_GetHeader(list);
+  if (::IsWindow(header))
+    ::InvalidateRect(header, NULL, TRUE);
+  ::InvalidateRect(list, NULL, TRUE);
+  ::UpdateWindow(list);
 }
 
 void CPanel::ClearListZoomFonts()
