@@ -48,7 +48,20 @@ static const UINT kZoomOutButtonOffset = 5;
 static const UINT kZoomInButtonOffset = 6;
 static const int kZoomButtonWidth = 27;
 static const int kZoomButtonGap = 2;
+static const int kZoomLevelWidth = 22;
 static const UInt32 kListZoomLevels[] = { 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400 };
+static const wchar_t * const kListZoomLevelLabels[] = {
+    L"1", L"2", L"3", L"4", L"5", L"6", L"7",
+    L"8", L"9", L"10", L"11", L"12", L"13", L"14"
+};
+
+static const wchar_t *GetListZoomLevelLabel(UInt32 zoom)
+{
+  for (unsigned i = 0; i < Z7_ARRAY_SIZE(kListZoomLevels); ++i)
+    if (kListZoomLevels[i] == zoom)
+      return kListZoomLevelLabels[i];
+  return L"6";
+}
 
 static UInt32 GetAdjacentListZoom(UInt32 current, bool zoomIn)
 {
@@ -684,6 +697,16 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
       WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_CLIPSIBLINGS | BS_PUSHBUTTON,
       0, 0, kZoomButtonWidth, 20, (HWND)*this,
       (HMENU)(UINT_PTR)(_baseID + kZoomOutButtonOffset), g_hInstance, NULL);
+  _zoomLevelLabel = ::CreateWindowExW(0, L"STATIC", L"6",
+      WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | SS_CENTER | SS_CENTERIMAGE,
+      0, 0, kZoomLevelWidth, 20, (HWND)*this,
+      (HMENU)(UINT_PTR)(_baseID + 7), g_hInstance, NULL);
+  if (::IsWindow(_zoomLevelLabel))
+  {
+    HFONT statusFont = (HFONT)::SendMessage((HWND)_statusBar, WM_GETFONT, 0, 0);
+    if (statusFont)
+      ::SendMessage(_zoomLevelLabel, WM_SETFONT, (WPARAM)statusFont, FALSE);
+  }
   _zoomInButton = ::CreateWindowExW(0, L"BUTTON", L"+",
       WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_CLIPSIBLINGS | BS_PUSHBUTTON,
       0, 0, kZoomButtonWidth, 20, (HWND)*this,
@@ -747,7 +770,7 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
 
   const int buttonHeight = MyMax(kStatusBarSize - 4, 16);
   const int buttonY = statusBarY + (kStatusBarSize - buttonHeight) / 2;
-  const int buttonsWidth = 2 * kZoomButtonWidth + kZoomButtonGap;
+  const int buttonsWidth = 2 * kZoomButtonWidth + 2 * kZoomButtonGap + kZoomLevelWidth;
   const int buttonsX = MyMax(xSize - buttonsWidth - 2, 0);
   if (::IsWindow(_zoomOutButton))
   {
@@ -756,9 +779,17 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
     ::SetWindowPos(_zoomOutButton, HWND_TOP, 0, 0, 0, 0,
         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
   }
+  if (::IsWindow(_zoomLevelLabel))
+  {
+    ::MoveWindow(_zoomLevelLabel, buttonsX + kZoomButtonWidth + kZoomButtonGap,
+        buttonY, kZoomLevelWidth, buttonHeight, TRUE);
+    ::SetWindowPos(_zoomLevelLabel, HWND_TOP, 0, 0, 0, 0,
+        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+  }
   if (::IsWindow(_zoomInButton))
   {
-    ::MoveWindow(_zoomInButton, buttonsX + kZoomButtonWidth + kZoomButtonGap,
+    ::MoveWindow(_zoomInButton,
+        buttonsX + kZoomButtonWidth + 2 * kZoomButtonGap + kZoomLevelWidth,
         buttonY, kZoomButtonWidth, buttonHeight, TRUE);
     ::SetWindowPos(_zoomInButton, HWND_TOP, 0, 0, 0, 0,
         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -772,6 +803,9 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
   if (::IsWindow(_zoomOutButton))
     ::RedrawWindow(_zoomOutButton, NULL, NULL,
         RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW);
+  if (::IsWindow(_zoomLevelLabel))
+    ::RedrawWindow(_zoomLevelLabel, NULL, NULL,
+        RDW_INVALIDATE | RDW_UPDATENOW);
   if (::IsWindow(_zoomInButton))
     ::RedrawWindow(_zoomInButton, NULL, NULL,
         RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW);
@@ -1031,6 +1065,8 @@ void CPanel::SetListZoom(UInt32 zoom)
   if (::IsWindow(_zoomInButton))
     ::EnableWindow(_zoomInButton,
         zoom < kListZoomLevels[Z7_ARRAY_SIZE(kListZoomLevels) - 1]);
+  if (::IsWindow(_zoomLevelLabel))
+    ::SetWindowTextW(_zoomLevelLabel, GetListZoomLevelLabel(zoom));
 
   HWND list = static_cast<HWND>(_listView);
   if (!::IsWindow(list))
