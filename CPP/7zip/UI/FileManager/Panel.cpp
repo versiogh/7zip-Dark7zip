@@ -922,10 +922,17 @@ void CPanel::SetListZoom(UInt32 zoom)
       _listZoomBaseFont = (HFONT)::GetStockObject(DEFAULT_GUI_FONT);
 
     _headerZoomBaseFont = header ? (HFONT)::SendMessage(header, WM_GETFONT, 0, 0) : NULL;
-    if (!_headerZoomBaseFont)
+    if (header && !_headerZoomBaseFont)
       _headerZoomBaseFont = _listZoomBaseFont;
 
     _listZoomFontsInitialized = true;
+  }
+
+  if (header && !_headerZoomBaseFont)
+  {
+    _headerZoomBaseFont = (HFONT)::SendMessage(header, WM_GETFONT, 0, 0);
+    if (!_headerZoomBaseFont)
+      _headerZoomBaseFont = _listZoomBaseFont;
   }
 
   if (zoom == _listZoomPercent)
@@ -993,7 +1000,15 @@ void CPanel::SetListViewMode(UInt32 index)
 
   // DWORD tickCount1 = GetTickCount();
   if ((oldStyle & LVS_TYPEMASK) != (LONG_PTR)newStyle)
+  {
     _listView.SetStyle((oldStyle & ~(LONG_PTR)(DWORD)LVS_TYPEMASK) | (LONG_PTR)newStyle);
+    if (_listZoomFontsInitialized)
+    {
+      const UInt32 zoom = _listZoomPercent;
+      ClearListZoomFonts();
+      SetListZoom(zoom);
+    }
+  }
   // RefreshListCtrlSaveFocused();
   /*
   DWORD tickCount2 = GetTickCount();
