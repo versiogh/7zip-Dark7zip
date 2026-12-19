@@ -229,6 +229,22 @@ LRESULT CPanel::OnMessage(UINT message, WPARAM wParam, LPARAM lParam)
     case WM_TIMER:
       OnTimer();
       return 0;
+    case WM_LBUTTONDBLCLK:
+    {
+      RECT listRect;
+      RECT statusRect;
+      ::GetWindowRect((HWND)_listView, &listRect);
+      ::GetWindowRect((HWND)_statusBar, &statusRect);
+      ::MapWindowPoints(NULL, (HWND)*this, (POINT *)&listRect, 2);
+      ::MapWindowPoints(NULL, (HWND)*this, (POINT *)&statusRect, 2);
+      const int y = GET_Y_LPARAM(lParam);
+      if (y >= listRect.bottom && y < statusRect.top)
+      {
+        OpenParentFolder();
+        return 0;
+      }
+      break;
+    }
     case WM_CONTEXTMENU:
       if (OnContextMenu(HANDLE(wParam), GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)))
         return 0;
@@ -772,6 +788,19 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
   // kStatusBar2Size = RECT_SIZE_Y(rect);
  
   int yListViewSize = MyMax(ySize - kHeaderSize - kStatusBarSize, 0);
+
+  // Reserve a blank strip below the list so a double-click can always
+  // navigate to the parent folder, even when the list is completely full.
+  int blankAreaHeight = 24;
+  if (_listView.GetItemCount() > 0)
+  {
+    RECT firstItemRect;
+    if (::ListView_GetItemRect((HWND)_listView, 0, &firstItemRect, LVIR_BOUNDS))
+      blankAreaHeight = RECT_SIZE_Y(firstItemRect);
+  }
+  blankAreaHeight = MyMin(blankAreaHeight, yListViewSize);
+  const int listViewHeight = yListViewSize - blankAreaHeight;
+
   const int kStartXPos = 32;
   if (_headerReBar)
   {
@@ -782,7 +811,7 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
     _headerComboBox.Move(kStartXPos, 2,
         MyMax(xSize - kStartXPos - 10, kStartXPos), 0);
   }
-  _listView.Move(0, kHeaderSize, xSize, yListViewSize);
+  _listView.Move(0, kHeaderSize, xSize, listViewHeight);
   const int statusBarY = kHeaderSize + yListViewSize;
   _statusBar.Move(0, statusBarY, xSize, kStatusBarSize);
 
