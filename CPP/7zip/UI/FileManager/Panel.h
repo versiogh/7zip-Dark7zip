@@ -356,6 +356,7 @@ public:
   CPanelCallback *_panelCallback;
 
   void setSubclassListNotify();
+  void SetParentFolderStripEnabled(bool enabled);
 
 private:
   static LRESULT CALLBACK ListNotifySubclass(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData);
