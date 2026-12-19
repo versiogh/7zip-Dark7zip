@@ -98,6 +98,7 @@ bool CListViewDialog::OnInit()
     // columnInfo.fmt = LVCFMT_LEFT;
     columnInfo.cx = kWidth - columnInfo.cx;
     columnInfo.iSubItem = 1;
+    columnInfo.mask &= ~LVCF_TEXT;
     columnInfo.pszText = NULL;
     if (!Column1Title.IsEmpty())
     {
