@@ -36,8 +36,17 @@ static const UINT kSystemStartMenuID = kMenuCmdID_Plugin_Start + 400;
 
 // Keeps the Shell Properties dialog accessible when 7zFM is TOPMOST.
 static HWINEVENTHOOK g_PropertiesWinEventHook = NULL;
-static HWND g_PropertiesDialogHwnd = NULL;
+static HWND g_PropertiesDialogHwnds[32] = {};
+static unsigned g_NumPropertiesDialogs = 0;
 static bool g_WaitingForPropertiesDialog = false;
+
+static int FindPropertiesDialog(HWND hwnd)
+{
+  for (unsigned i = 0; i < g_NumPropertiesDialogs; ++i)
+    if (g_PropertiesDialogHwnds[i] == hwnd)
+      return (int)i;
+  return -1;
+}
 
 static bool RectanglesOverlap(const RECT &a, const RECT &b)
 {
@@ -94,6 +103,56 @@ static void PositionPropertiesOutsideMainWindow(HWND dialog)
       SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 }
 
+static void PositionPropertiesInCascade(HWND dialog)
+{
+  if (!::IsWindow(dialog) || !::IsWindow(g_HWND))
+    return;
+
+  RECT dialogRect;
+  if (!::GetWindowRect(dialog, &dialogRect))
+    return;
+
+  const int width = dialogRect.right - dialogRect.left;
+  const int height = dialogRect.bottom - dialogRect.top;
+  if (width <= 0 || height <= 0)
+    return;
+
+  MONITORINFO monitorInfo;
+  monitorInfo.cbSize = sizeof(monitorInfo);
+  HMONITOR monitor = ::MonitorFromWindow(g_HWND, MONITOR_DEFAULTTONEAREST);
+  if (!monitor || !::GetMonitorInfo(monitor, &monitorInfo))
+    return;
+
+  const RECT work = monitorInfo.rcWork;
+  int x = dialogRect.left;
+  int y = dialogRect.top;
+
+  // Cascade from the most recently tracked Properties dialog.
+  if (g_NumPropertiesDialogs > 0)
+  {
+    RECT previousRect;
+    if (::GetWindowRect(g_PropertiesDialogHwnds[g_NumPropertiesDialogs - 1],
+        &previousRect))
+    {
+      x = previousRect.left + 32;
+      y = previousRect.top + 32;
+    }
+  }
+
+  // Keep the entire dialog within the monitor's work area.
+  if (x + width > work.right)
+    x = work.right - width;
+  if (y + height > work.bottom)
+    y = work.bottom - height;
+  if (x < work.left)
+    x = work.left;
+  if (y < work.top)
+    y = work.top;
+
+  ::SetWindowPos(dialog, HWND_TOPMOST, x, y, 0, 0,
+      SWP_NOSIZE | SWP_NOACTIVATE);
+}
+
 static void CALLBACK PropertiesDialogWinEventProc(
     HWINEVENTHOOK, DWORD event, HWND hwnd, LONG idObject, LONG,
     DWORD, DWORD)
@@ -102,30 +161,53 @@ static void CALLBACK PropertiesDialogWinEventProc(
       idObject != OBJID_WINDOW)
     return;
 
-  if (event == EVENT_OBJECT_SHOW && !g_PropertiesDialogHwnd)
+  if (event == EVENT_OBJECT_SHOW)
   {
     wchar_t className[64] = {};
     if (!::GetClassNameW(hwnd, className, Z7_ARRAY_SIZE(className)) ||
-        wcscmp(className, L"#32770") != 0)
+        wcscmp(className, L"#32770") != 0 ||
+        FindPropertiesDialog(hwnd) >= 0)
       return;
 
-    g_PropertiesDialogHwnd = hwnd;
+    if (g_NumPropertiesDialogs >= Z7_ARRAY_SIZE(g_PropertiesDialogHwnds))
+      return;
 
-    // Move the dialog to a free edge of the monitor, outside 7zFM.
-    PositionPropertiesOutsideMainWindow(hwnd);
+    if (g_NumPropertiesDialogs == 0)
+    {
+      // The first dialog sits beside 7zFM; subsequent dialogs cascade.
+      PositionPropertiesOutsideMainWindow(hwnd);
+      g_PropertiesDialogHwnds[g_NumPropertiesDialogs++] = hwnd;
+    }
+    else
+    {
+      g_PropertiesDialogHwnds[g_NumPropertiesDialogs++] = hwnd;
+      PositionPropertiesInCascade(hwnd);
+    }
+
+    ::SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     ::SetForegroundWindow(hwnd);
     return;
   }
 
-  if (event == EVENT_OBJECT_DESTROY && hwnd == g_PropertiesDialogHwnd)
+  if (event == EVENT_OBJECT_DESTROY)
   {
-    g_PropertiesDialogHwnd = NULL;
-    g_WaitingForPropertiesDialog = false;
+    const int index = FindPropertiesDialog(hwnd);
+    if (index < 0)
+      return;
 
-    if (g_PropertiesWinEventHook)
+    for (unsigned i = (unsigned)index; i + 1 < g_NumPropertiesDialogs; ++i)
+      g_PropertiesDialogHwnds[i] = g_PropertiesDialogHwnds[i + 1];
+    g_PropertiesDialogHwnds[--g_NumPropertiesDialogs] = NULL;
+
+    if (g_NumPropertiesDialogs == 0)
     {
-      ::UnhookWinEvent(g_PropertiesWinEventHook);
-      g_PropertiesWinEventHook = NULL;
+      g_WaitingForPropertiesDialog = false;
+      if (g_PropertiesWinEventHook)
+      {
+        ::UnhookWinEvent(g_PropertiesWinEventHook);
+        g_PropertiesWinEventHook = NULL;
+      }
     }
   }
 }
@@ -175,7 +257,7 @@ void CPanel::InvokeSystemCommand(const char *command)
       (strcmp(command, "properties") == 0 && g_HWND && g_App.AlwaysOnTop);
   if (watchProperties && !g_PropertiesWinEventHook)
   {
-    g_PropertiesDialogHwnd = NULL;
+    g_NumPropertiesDialogs = 0;
     g_WaitingForPropertiesDialog = true;
     g_PropertiesWinEventHook = ::SetWinEventHook(
         EVENT_OBJECT_DESTROY, EVENT_OBJECT_SHOW, NULL,
