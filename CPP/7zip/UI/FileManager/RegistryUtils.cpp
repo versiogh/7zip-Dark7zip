@@ -112,6 +112,22 @@ void SaveAlwaysOnTop(bool enabled)
     key.SetValue(TEXT("AlwaysOnTop"), enabled);
 }
 
+bool ReadParentFolderStrip()
+{
+  CKey key;
+  bool enabled = true;
+  if (key.Open(HKEY_CURRENT_USER, kCU_FMPath, KEY_READ) == ERROR_SUCCESS)
+    key.GetValue_bool_IfOk(TEXT("ParentFolderStrip"), enabled);
+  return enabled;
+}
+
+void SaveParentFolderStrip(bool enabled)
+{
+  CKey key;
+  if (key.Create(HKEY_CURRENT_USER, kCU_FMPath) == ERROR_SUCCESS)
+    key.SetValue(TEXT("ParentFolderStrip"), enabled);
+}
+
 static void Save7ZipOption(LPCTSTR value, bool enabled)
 {
   CKey key;
