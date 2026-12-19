@@ -70,11 +70,24 @@ void CPanel::InvokeSystemCommand(const char *command)
   CMINVOKECOMMANDINFO ci;
   ZeroMemory(&ci, sizeof(ci));
   ci.cbSize = sizeof(CMINVOKECOMMANDINFO);
-  // Use the top-level window as owner so shell property dialogs stay above it
-  // when the main window is configured as always-on-top.
+  // Use the top-level window as owner for the Shell command.
   ci.hwnd = g_HWND ? g_HWND : GetParent();
   ci.lpVerb = command;
+
+  // The external Shell Properties dialog can be hidden behind our TOPMOST
+  // main window. Temporarily remove TOPMOST while invoking that command,
+  // then restore the user's preference after the Shell call returns.
+  const bool suspendAlwaysOnTop =
+      (strcmp(command, "properties") == 0 && g_HWND && g_App.AlwaysOnTop);
+  if (suspendAlwaysOnTop)
+    ::SetWindowPos(g_HWND, HWND_NOTOPMOST, 0, 0, 0, 0,
+        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
   contextMenu->InvokeCommand(&ci);
+
+  if (suspendAlwaysOnTop)
+    ::SetWindowPos(g_HWND, HWND_TOPMOST, 0, 0, 0, 0,
+        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 }
 
 static const char * const kSeparator = "------------------------";
