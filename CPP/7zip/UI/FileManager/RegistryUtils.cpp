@@ -96,6 +96,22 @@ void SaveListZoom(UInt32 zoom)
     key.SetValue(TEXT("ListZoom"), zoom);
 }
 
+bool ReadAlwaysOnTop()
+{
+  CKey key;
+  bool enabled = false;
+  if (key.Open(HKEY_CURRENT_USER, kCU_FMPath, KEY_READ) == ERROR_SUCCESS)
+    key.GetValue_bool_IfOk(TEXT("AlwaysOnTop"), enabled);
+  return enabled;
+}
+
+void SaveAlwaysOnTop(bool enabled)
+{
+  CKey key;
+  if (key.Create(HKEY_CURRENT_USER, kCU_FMPath) == ERROR_SUCCESS)
+    key.SetValue(TEXT("AlwaysOnTop"), enabled);
+}
+
 static void Save7ZipOption(LPCTSTR value, bool enabled)
 {
   CKey key;
