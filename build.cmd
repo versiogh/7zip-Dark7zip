@@ -119,6 +119,10 @@ if errorlevel 1 goto build_failed
 call :build "%GUI%" "7zG.exe"
 if errorlevel 1 goto build_failed
 
+rem Keep 7zG.exe beside 7zFM.exe for runtime operations that launch the GUI helper.
+copy /Y "%GUI%\%PLATFORM%\7zG.exe" "%FM%\%PLATFORM%\7zG.exe" >nul
+if errorlevel 1 goto build_failed
+
 call :build "%SFX%" "7z.sfx"
 if errorlevel 1 goto build_failed
 
@@ -164,6 +168,10 @@ call :build_fluent "%FM%" "7zFM.exe with fluent icons"
 if errorlevel 1 goto build_failed
 
 call :build "%GUI%" "7zG.exe"
+if errorlevel 1 goto build_failed
+
+rem Keep 7zG.exe beside 7zFM.exe for runtime operations that launch the GUI helper.
+copy /Y "%GUI%\%PLATFORM%\7zG.exe" "%FM%\%PLATFORM%\7zG.exe" >nul
 if errorlevel 1 goto build_failed
 
 call :build "%SFX%" "7z.sfx"
