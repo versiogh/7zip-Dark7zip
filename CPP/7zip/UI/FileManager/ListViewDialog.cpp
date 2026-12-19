@@ -247,7 +247,7 @@ void CListViewDialog::DeleteItems()
 void CListViewDialog::OnEnter()
 {
   if (IsKeyDown(VK_MENU)
-      || NumColumns > 1)
+      || (NumColumns > 1 && !EnterIsOK))
   {
     ShowItemInfo();
     return;
