@@ -56,6 +56,7 @@
 #define IDM_COMBINE              550
 #define IDM_PROPERTIES           551
 #define IDM_COMMENT              552
+#define IDM_FIND_FILES           570
 #define IDM_CRC                  553
 #define IDM_DIFF                 554
 #define IDM_CREATE_FOLDER        555
@@ -235,3 +236,14 @@
 #define IDS_COMBINE_SELECT_ONE_FILE     7403
 #define IDS_COMBINE_CANT_DETECT_SPLIT_FILE 7404
 #define IDS_COMBINE_CANT_FIND_MORE_THAN_ONE_PART 7405
+
+#define IDS_FIND_TITLE                  7450
+#define IDS_FIND_PROMPT                 7451
+#define IDS_FIND_RESULT                 7452
+#define IDS_FIND_SEARCHING              7453
+#define IDS_FIND_NOT_FOUND              7454
+#define IDS_FIND_UNSUPPORTED            7455
+#define IDS_FIND_TOO_MANY               7456
+#define IDS_FIND_FOUND                  7457
+#define IDS_FIND_STOPPING               7458
+#define IDS_FIND_BAD_LOCATION           7459
