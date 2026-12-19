@@ -47,12 +47,31 @@ static const UINT kTimerElapse = 1000;
 
 static DWORD kStyles[4] = { LVS_ICON, LVS_SMALLICON, LVS_LIST, LVS_REPORT };
 
+static HFONT CreateListZoomFont(HFONT baseFont, UInt32 zoom)
+{
+  if (!baseFont || zoom == 100)
+    return NULL;
+
+  LOGFONT fontInfo;
+  if (!::GetObject(baseFont, sizeof(fontInfo), &fontInfo))
+    return NULL;
+
+  fontInfo.lfHeight = ::MulDiv(fontInfo.lfHeight, (int)zoom, 100);
+  if (fontInfo.lfHeight == 0)
+    fontInfo.lfHeight = -1;
+  if (fontInfo.lfWidth != 0)
+    fontInfo.lfWidth = ::MulDiv(fontInfo.lfWidth, (int)zoom, 100);
+
+  return ::CreateFontIndirect(&fontInfo);
+}
+
 // static const int kCreateFolderID = 101;
 
 extern HINSTANCE g_hInstance;
 
 void CPanel::ReleasePanel()
 {
+  ClearListZoomFonts();
   Disable_Processing_Timer_Notify_StatusBar();
   // It's for unloading COM dll's: don't change it.
   CloseOpenFolders();
@@ -62,6 +81,7 @@ void CPanel::ReleasePanel()
 
 CPanel::~CPanel()
 {
+  ClearListZoomFonts();
   CloseOpenFolders();
 }
 
@@ -883,6 +903,84 @@ UString CPanel::GetDriveOrNetworkPrefix() const
   UString drive = GetFsPath();
   drive.DeleteFrom(NFile::NName::GetRootPrefixSize(drive));
   return drive;
+}
+
+void CPanel::SetListZoom(UInt32 zoom)
+{
+  if (zoom < 50 || zoom > 400)
+    zoom = 100;
+
+  HWND list = static_cast<HWND>(_listView);
+  if (!::IsWindow(list))
+    return;
+
+  HWND header = ::ListView_GetHeader(list);
+  if (!_listZoomFontsInitialized)
+  {
+    _listZoomBaseFont = (HFONT)::SendMessage(list, WM_GETFONT, 0, 0);
+    if (!_listZoomBaseFont)
+      _listZoomBaseFont = (HFONT)::GetStockObject(DEFAULT_GUI_FONT);
+
+    _headerZoomBaseFont = header ? (HFONT)::SendMessage(header, WM_GETFONT, 0, 0) : NULL;
+    if (!_headerZoomBaseFont)
+      _headerZoomBaseFont = _listZoomBaseFont;
+
+    _listZoomFontsInitialized = true;
+  }
+
+  if (zoom == _listZoomPercent)
+    return;
+
+  HFONT newListFont = CreateListZoomFont(_listZoomBaseFont, zoom);
+  HFONT newHeaderFont = header ? CreateListZoomFont(_headerZoomBaseFont, zoom) : NULL;
+
+  ::SendMessage(list, WM_SETFONT,
+      (WPARAM)(newListFont ? newListFont : _listZoomBaseFont), TRUE);
+  if (::IsWindow(header))
+    ::SendMessage(header, WM_SETFONT,
+        (WPARAM)(newHeaderFont ? newHeaderFont : _headerZoomBaseFont), TRUE);
+
+  HFONT oldListFont = _listZoomFont;
+  HFONT oldHeaderFont = _headerZoomFont;
+  _listZoomFont = newListFont;
+  _headerZoomFont = newHeaderFont;
+  _listZoomPercent = zoom;
+
+  if (oldListFont)
+    ::DeleteObject(oldListFont);
+  if (oldHeaderFont)
+    ::DeleteObject(oldHeaderFont);
+
+  ::InvalidateRect(list, NULL, TRUE);
+  if (::IsWindow(header))
+    ::InvalidateRect(header, NULL, TRUE);
+}
+
+void CPanel::ClearListZoomFonts()
+{
+  if (!_listZoomFontsInitialized)
+    return;
+
+  HWND list = static_cast<HWND>(_listView);
+  if (::IsWindow(list))
+  {
+    ::SendMessage(list, WM_SETFONT, (WPARAM)_listZoomBaseFont, TRUE);
+    HWND header = ::ListView_GetHeader(list);
+    if (::IsWindow(header))
+      ::SendMessage(header, WM_SETFONT, (WPARAM)_headerZoomBaseFont, TRUE);
+  }
+
+  if (_listZoomFont)
+    ::DeleteObject(_listZoomFont);
+  if (_headerZoomFont)
+    ::DeleteObject(_headerZoomFont);
+
+  _listZoomBaseFont = NULL;
+  _headerZoomBaseFont = NULL;
+  _listZoomFont = NULL;
+  _headerZoomFont = NULL;
+  _listZoomFontsInitialized = false;
+  _listZoomPercent = 0;
 }
 
 void CPanel::SetListViewMode(UInt32 index)
