@@ -321,6 +321,7 @@ public:
   void AddToArchive() { GetFocusedPanel().AddToArchive(); }
   void ExtractArchives() { GetFocusedPanel().ExtractArchives(); }
   void TestArchives() { GetFocusedPanel().TestArchives(); }
+  void FindFiles() { GetFocusedPanel().FindFiles(); }
 
   void OnNotify(int ctrlID, LPNMHDR pnmh);
 
