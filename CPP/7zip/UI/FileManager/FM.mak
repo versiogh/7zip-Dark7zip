@@ -63,6 +63,7 @@ FM_OBJS = \
   $O\EditPage.obj \
   $O\LangPage.obj \
   $O\ListViewDialog.obj \
+  $O\FindDialog.obj \
   $O\MessagesDialog.obj \
   $O\OverwriteDialog.obj \
   $O\PasswordDialog.obj \
