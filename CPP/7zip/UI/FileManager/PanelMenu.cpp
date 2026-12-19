@@ -133,7 +133,7 @@ void CPanel::InvokeSystemCommand(const char *command)
     g_PropertiesDialogHwnd = NULL;
     g_WaitingForPropertiesDialog = true;
     g_PropertiesWinEventHook = ::SetWinEventHook(
-        EVENT_OBJECT_SHOW, EVENT_OBJECT_DESTROY, NULL,
+        EVENT_OBJECT_DESTROY, EVENT_OBJECT_SHOW, NULL,
         PropertiesDialogWinEventProc, 0, 0, WINEVENT_OUTOFCONTEXT);
     if (!g_PropertiesWinEventHook)
       g_WaitingForPropertiesDialog = false;
