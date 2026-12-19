@@ -284,6 +284,11 @@ for %%A in (
   "%FM%\%PLATFORM%\7zFM.exe"
   "%GUI%\%PLATFORM%\7zG.exe"
 ) do xcopy "%%~A" "%DEST%" /Y >nul
+rem Make the custom Dark7zip theme settings available to the development executable.
+copy /Y "%DARK%\7zDark.ini" "%FM%\%PLATFORM%\7zDark.ini" >nul
+if errorlevel 1 (
+  echo Warning: could not copy 7zDark.ini beside 7zFM.exe.
+)
 exit /b
 
 :copy_docs
