@@ -137,6 +137,16 @@ void CApp::SetListSettings()
   }
 }
 
+void CApp::SetListZoom(UInt32 zoom)
+{
+  SaveListZoom(zoom);
+  ListZoomPercent = ReadListZoom();
+
+  for (unsigned i = 0; i < kNumPanelsMax; i++)
+    if (Panels[i].PanelCreated)
+      Panels[i].SetListZoom(ListZoomPercent);
+}
+
 #ifndef ILC_COLOR32
 #define ILC_COLOR32 0x0020
 #endif
@@ -176,6 +186,7 @@ HRESULT CApp::CreateOnePanel(unsigned panelIndex, const UString &mainPath, const
     dmlib::setWindowCtlColorSubclass(Panels[panelIndex]._headerReBar);
 
     Panels[panelIndex].setSubclassListNotify();
+    Panels[panelIndex].SetListZoom(ListZoomPercent);
 
     dmlib::redrawWindowFrame(Panels[panelIndex]._headerComboBox);
   }
@@ -351,6 +362,7 @@ HRESULT CApp::Create(HWND hwnd, const UString &mainPath, const UString &arcForma
     Panels[i].PanelCreated = false;
 
   AppState.Read();
+  ListZoomPercent = ReadListZoom();
   
   SetListSettings();
 
