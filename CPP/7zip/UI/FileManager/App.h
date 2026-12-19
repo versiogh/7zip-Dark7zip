@@ -71,6 +71,7 @@ public:
   bool LargeButtons;
   int ToolbarIconStyle;
   bool AlwaysOnTop;
+  bool ParentFolderStripEnabled;
 
   CAppState AppState;
   CPanelCallbackImp m_PanelCallbackImp[kNumPanelsMax];
@@ -96,7 +97,8 @@ public:
     NumPanels(2),
     LastFocusedPanel(0),
     ListZoomPercent(100),
-    AlwaysOnTop(false)
+    AlwaysOnTop(false),
+    ParentFolderStripEnabled(true)
   {
     SetPanels_AutoRefresh_Mode();
   }
@@ -201,6 +203,7 @@ public:
   void SetListSettings();
   void SetListZoom(UInt32 zoom);
   void SetAlwaysOnTop(bool enabled);
+  void SetParentFolderStripEnabled(bool enabled);
   UInt32 GetListZoom() const { return ListZoomPercent; }
   HRESULT SwitchOnOffOnePanel();
   
