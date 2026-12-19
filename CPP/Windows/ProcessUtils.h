@@ -128,6 +128,8 @@ public:
 
   WRes Create(LPCWSTR imageName, const UString &params, LPCWSTR curDir);
 
+  DWORD GetProcessId() const { return ::GetProcessId(_handle); }
+
   DWORD Wait() { return ::WaitForSingleObject(_handle, INFINITE); }
 };
 
