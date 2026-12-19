@@ -14,8 +14,6 @@
 
 using namespace NWindows;
 
-HFONT GetCurrentListZoomFont(HFONT sourceFont);
-
 static const unsigned kOneStringMaxSize = 1024;
 
 
@@ -40,16 +38,14 @@ bool CListViewDialog::OnInit()
   #endif
   _listView.Attach(GetItem(IDL_LISTVIEW));
 
-  // Keep the result list and its column header in sync with the main panel zoom.
+  // Apply an optional caller-provided font to the list and its header.
   HWND list = static_cast<HWND>(_listView);
-  HFONT zoomFont = GetCurrentListZoomFont(
-      (HFONT)::SendMessage(list, WM_GETFONT, 0, 0));
-  if (zoomFont)
+  if (CustomFont)
   {
-    ::SendMessage(list, WM_SETFONT, (WPARAM)zoomFont, TRUE);
+    ::SendMessage(list, WM_SETFONT, (WPARAM)CustomFont, TRUE);
     HWND header = ListView_GetHeader(list);
     if (::IsWindow(header))
-      ::SendMessage(header, WM_SETFONT, (WPARAM)zoomFont, TRUE);
+      ::SendMessage(header, WM_SETFONT, (WPARAM)CustomFont, TRUE);
   }
 
   if (NumColumns > 1)
