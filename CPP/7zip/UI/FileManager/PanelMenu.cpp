@@ -70,7 +70,9 @@ void CPanel::InvokeSystemCommand(const char *command)
   CMINVOKECOMMANDINFO ci;
   ZeroMemory(&ci, sizeof(ci));
   ci.cbSize = sizeof(CMINVOKECOMMANDINFO);
-  ci.hwnd = GetParent();
+  // Use the top-level window as owner so shell property dialogs stay above it
+  // when the main window is configured as always-on-top.
+  ci.hwnd = g_HWND ? g_HWND : GetParent();
   ci.lpVerb = command;
   contextMenu->InvokeCommand(&ci);
 }
