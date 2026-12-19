@@ -7,6 +7,7 @@
 #include "../../../Windows/Control/ImageList.h"
 
 #include "AppState.h"
+#include "RegistryUtils.h"
 #include "Panel.h"
 
 class CApp;

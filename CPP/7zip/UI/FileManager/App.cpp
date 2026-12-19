@@ -272,7 +272,7 @@ static void AddDark7zipToolbarImages(NControl::CImageList &imageList, bool large
   };
   for (unsigned i = 0; i < Z7_ARRAY_SIZE(ids); ++i)
   {
-    HBITMAP bitmap = ::LoadBitmap(g_hInstance, MAKEINTRESOURCE(ids[i]));
+    HBITMAP bitmap = (HBITMAP)::LoadImage(g_hInstance, MAKEINTRESOURCE(ids[i]), IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
     if (bitmap)
     {
       imageList.Add(bitmap);
