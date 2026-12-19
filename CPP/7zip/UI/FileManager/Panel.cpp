@@ -630,18 +630,18 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
     // _headerReBar.MaximizeBand(1, false);
   }
 
-  _statusBar.Create(WS_CHILD | WS_VISIBLE, L"Status", (*this), _statusBarID);
+  _statusBar.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS, L"Status", (*this), _statusBarID);
   // _statusBar2.Create(WS_CHILD | WS_VISIBLE, L"Status", (*this), _statusBarID + 1);
 
   const int sizes[] = {220, 320, 420, -60, -1};
   _statusBar.SetParts(5, sizes);
 
   _zoomOutButton = ::CreateWindowExW(0, L"BUTTON", L"-",
-      WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
+      WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_CLIPSIBLINGS | BS_PUSHBUTTON,
       0, 0, kZoomButtonWidth, 20, (HWND)*this,
       (HMENU)(UINT_PTR)(_baseID + kZoomOutButtonOffset), g_hInstance, NULL);
   _zoomInButton = ::CreateWindowExW(0, L"BUTTON", L"+",
-      WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
+      WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_CLIPSIBLINGS | BS_PUSHBUTTON,
       0, 0, kZoomButtonWidth, 20, (HWND)*this,
       (HMENU)(UINT_PTR)(_baseID + kZoomInButtonOffset), g_hInstance, NULL);
 
@@ -719,7 +719,20 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
     ::SetWindowPos(_zoomInButton, HWND_TOP, 0, 0, 0, 0,
         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
   }
-  // _statusBar2.MoveWindow(0, kHeaderSize + yListViewSize + kStatusBarSize, xSize, kStatusBar2Size);
+  // Force a complete repaint after moving the status bar and its overlapping
+  // sibling buttons. WS_CLIPSIBLINGS prevents the status bar from painting
+  // over the buttons during startup and after restoring the window.
+  if (::IsWindow((HWND)_statusBar))
+    ::RedrawWindow((HWND)_statusBar, NULL, NULL,
+        RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW);
+  if (::IsWindow(_zoomOutButton))
+    ::RedrawWindow(_zoomOutButton, NULL, NULL,
+        RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW);
+  if (::IsWindow(_zoomInButton))
+    ::RedrawWindow(_zoomInButton, NULL, NULL,
+        RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW);
+
+  // _statusBar2.MoveWindow(0, kHeaderSize + yListViewSize + kStatusBarSize, xSize, kStatusBarSize);
   // _statusBar.MoveWindow(0, 100, xSize, kStatusBarSize);
   // _statusBar2.MoveWindow(0, 200, xSize, kStatusBar2Size);
 }
@@ -1014,11 +1027,15 @@ void CPanel::SetListZoom(UInt32 zoom)
   HFONT newHeaderFont = (header && zoom != 100)
       ? CreateListZoomFont(headerScalingFont, zoom) : NULL;
 
+  // Switch fonts without asking the controls to paint synchronously yet.
+  // Keep the previous HFONT objects alive until both controls have completed
+  // a synchronous repaint; otherwise a delayed paint can reference a deleted
+  // font and leave the list/header visually stale after repeated zoom clicks.
   ::SendMessage(list, WM_SETFONT,
-      (WPARAM)(zoom == 100 ? _listZoomBaseFont : (newListFont ? newListFont : listScalingFont)), TRUE);
+      (WPARAM)(zoom == 100 ? _listZoomBaseFont : (newListFont ? newListFont : listScalingFont)), FALSE);
   if (::IsWindow(header))
     ::SendMessage(header, WM_SETFONT,
-        (WPARAM)(zoom == 100 ? _headerZoomBaseFont : (newHeaderFont ? newHeaderFont : headerScalingFont)), TRUE);
+        (WPARAM)(zoom == 100 ? _headerZoomBaseFont : (newHeaderFont ? newHeaderFont : headerScalingFont)), FALSE);
 
   HFONT oldListFont = _listZoomFont;
   HFONT oldHeaderFont = _headerZoomFont;
@@ -1026,14 +1043,16 @@ void CPanel::SetListZoom(UInt32 zoom)
   _headerZoomFont = newHeaderFont;
   _listZoomPercent = zoom;
 
+  ::RedrawWindow(list, NULL, NULL,
+      RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW | RDW_ALLCHILDREN);
+  if (::IsWindow(header))
+    ::RedrawWindow(header, NULL, NULL,
+        RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW);
+
   if (oldListFont)
     ::DeleteObject(oldListFont);
   if (oldHeaderFont)
     ::DeleteObject(oldHeaderFont);
-
-  ::InvalidateRect(list, NULL, TRUE);
-  if (::IsWindow(header))
-    ::InvalidateRect(header, NULL, TRUE);
 }
 
 void CPanel::ClearListZoomFonts()
