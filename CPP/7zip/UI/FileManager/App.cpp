@@ -137,6 +137,15 @@ void CApp::SetListSettings()
   }
 }
 
+void CApp::SetAlwaysOnTop(bool enabled)
+{
+  AlwaysOnTop = enabled;
+  SaveAlwaysOnTop(enabled);
+  if (g_HWND)
+    ::SetWindowPos(g_HWND, enabled ? HWND_TOPMOST : HWND_NOTOPMOST,
+        0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+}
+
 void CApp::SetListZoom(UInt32 zoom)
 {
   SaveListZoom(zoom);
