@@ -44,6 +44,24 @@ extern bool g_IsNT;
 
 static const UINT_PTR kTimerID = 1;
 static const UINT kTimerElapse = 1000;
+static const UINT kZoomOutButtonOffset = 5;
+static const UINT kZoomInButtonOffset = 6;
+static const int kZoomButtonWidth = 27;
+static const int kZoomButtonGap = 2;
+static const UInt32 kListZoomLevels[] = { 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400 };
+
+static UInt32 GetAdjacentListZoom(UInt32 current, bool zoomIn)
+{
+  const unsigned count = sizeof(kListZoomLevels) / sizeof(kListZoomLevels[0]);
+  for (unsigned i = 0; i < count; ++i)
+    if (kListZoomLevels[i] == current)
+    {
+      if (zoomIn)
+        return i + 1 < count ? kListZoomLevels[i + 1] : current;
+      return i > 0 ? kListZoomLevels[i - 1] : current;
+    }
+  return 100;
+}
 
 static DWORD kStyles[4] = { LVS_ICON, LVS_SMALLICON, LVS_LIST, LVS_REPORT };
 
@@ -615,9 +633,17 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
   _statusBar.Create(WS_CHILD | WS_VISIBLE, L"Status", (*this), _statusBarID);
   // _statusBar2.Create(WS_CHILD | WS_VISIBLE, L"Status", (*this), _statusBarID + 1);
 
-  const int sizes[] = {220, 320, 420, -1};
-  _statusBar.SetParts(4, sizes);
-  // _statusBar2.SetParts(5, sizes);
+  const int sizes[] = {220, 320, 420, -60, -1};
+  _statusBar.SetParts(5, sizes);
+
+  _zoomOutButton = ::CreateWindowExW(0, L"BUTTON", L"−",
+      WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
+      0, 0, kZoomButtonWidth, 20, (HWND)*this,
+      (HMENU)(UINT_PTR)(_baseID + kZoomOutButtonOffset), g_hInstance, NULL);
+  _zoomInButton = ::CreateWindowExW(0, L"BUTTON", L"+",
+      WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
+      0, 0, kZoomButtonWidth, 20, (HWND)*this,
+      (HMENU)(UINT_PTR)(_baseID + kZoomInButtonOffset), g_hInstance, NULL);
 
   /*
   RECT rect;
@@ -672,7 +698,18 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
         MyMax(xSize - kStartXPos - 10, kStartXPos), 0);
   }
   _listView.Move(0, kHeaderSize, xSize, yListViewSize);
-  _statusBar.Move(0, kHeaderSize + yListViewSize, xSize, kStatusBarSize);
+  const int statusBarY = kHeaderSize + yListViewSize;
+  _statusBar.Move(0, statusBarY, xSize, kStatusBarSize);
+
+  const int buttonHeight = MyMax(kStatusBarSize - 4, 16);
+  const int buttonY = statusBarY + (kStatusBarSize - buttonHeight) / 2;
+  const int buttonsWidth = 2 * kZoomButtonWidth + kZoomButtonGap;
+  const int buttonsX = MyMax(xSize - buttonsWidth - 2, 0);
+  if (::IsWindow(_zoomOutButton))
+    ::MoveWindow(_zoomOutButton, buttonsX, buttonY, kZoomButtonWidth, buttonHeight, TRUE);
+  if (::IsWindow(_zoomInButton))
+    ::MoveWindow(_zoomInButton, buttonsX + kZoomButtonWidth + kZoomButtonGap,
+        buttonY, kZoomButtonWidth, buttonHeight, TRUE);
   // _statusBar2.MoveWindow(0, kHeaderSize + yListViewSize + kStatusBarSize, xSize, kStatusBar2Size);
   // _statusBar.MoveWindow(0, 100, xSize, kStatusBarSize);
   // _statusBar2.MoveWindow(0, 200, xSize, kStatusBar2Size);
@@ -763,6 +800,18 @@ bool CPanel::OnNotify(UINT /* controlID */, LPNMHDR header, LRESULT &result)
 
 bool CPanel::OnCommand(unsigned code, unsigned itemID, LPARAM lParam, LRESULT &result)
 {
+  if (code == BN_CLICKED && (itemID == _baseID + kZoomOutButtonOffset
+      || itemID == _baseID + kZoomInButtonOffset))
+  {
+    const UInt32 currentZoom = g_App.GetListZoom();
+    const UInt32 nextZoom = GetAdjacentListZoom(currentZoom,
+        itemID == _baseID + kZoomInButtonOffset);
+    if (nextZoom != currentZoom)
+      g_App.SetListZoom(nextZoom);
+    result = 0;
+    return true;
+  }
+
   if (itemID == kParentFolderID)
   {
     OpenParentFolder();
@@ -909,6 +958,12 @@ void CPanel::SetListZoom(UInt32 zoom)
 {
   if (zoom < 50 || zoom > 400)
     zoom = 100;
+
+  if (::IsWindow(_zoomOutButton))
+    ::EnableWindow(_zoomOutButton, zoom > kListZoomLevels[0]);
+  if (::IsWindow(_zoomInButton))
+    ::EnableWindow(_zoomInButton,
+        zoom < kListZoomLevels[sizeof(kListZoomLevels) / sizeof(kListZoomLevels[0]) - 1]);
 
   HWND list = static_cast<HWND>(_listView);
   if (!::IsWindow(list))
