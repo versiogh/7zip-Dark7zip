@@ -2,6 +2,22 @@
 #include "../../GuiCommon.rc"
 #include "resource.h"
 
+// Original Dark7zip toolbar icons.
+IDB_DARK7ZIP_ADD_48 BITMAP "../../../../DarkMode/7zRes/Icons/Add.bmp"
+IDB_DARK7ZIP_EXTRACT_48 BITMAP "../../../../DarkMode/7zRes/Icons/Extract.bmp"
+IDB_DARK7ZIP_TEST_48 BITMAP "../../../../DarkMode/7zRes/Icons/Test.bmp"
+IDB_DARK7ZIP_COPY_48 BITMAP "../../../../DarkMode/7zRes/Icons/Copy.bmp"
+IDB_DARK7ZIP_MOVE_48 BITMAP "../../../../DarkMode/7zRes/Icons/Move.bmp"
+IDB_DARK7ZIP_DELETE_48 BITMAP "../../../../DarkMode/7zRes/Icons/Delete.bmp"
+IDB_DARK7ZIP_INFO_48 BITMAP "../../../../DarkMode/7zRes/Icons/Info.bmp"
+IDB_DARK7ZIP_ADD_24 BITMAP "../../../../DarkMode/7zRes/Icons/Add2.bmp"
+IDB_DARK7ZIP_EXTRACT_24 BITMAP "../../../../DarkMode/7zRes/Icons/Extract2.bmp"
+IDB_DARK7ZIP_TEST_24 BITMAP "../../../../DarkMode/7zRes/Icons/Test2.bmp"
+IDB_DARK7ZIP_COPY_24 BITMAP "../../../../DarkMode/7zRes/Icons/Copy2.bmp"
+IDB_DARK7ZIP_MOVE_24 BITMAP "../../../../DarkMode/7zRes/Icons/Move2.bmp"
+IDB_DARK7ZIP_DELETE_24 BITMAP "../../../../DarkMode/7zRes/Icons/Delete2.bmp"
+IDB_DARK7ZIP_INFO_24 BITMAP "../../../../DarkMode/7zRes/Icons/Info2.bmp"
+
 MY_VERSION_INFO_APP("7-Zip File Manager", "7zFM")
 
 IDR_ACCELERATOR1 ACCELERATORS
