@@ -386,6 +386,7 @@ private:
   HWND _zoomOutButton = NULL;
   HWND _zoomLevelLabel = NULL;
   HWND _zoomInButton = NULL;
+  HWND _parentFolderStrip = NULL;
 
   virtual bool OnCommand(unsigned code, unsigned itemID, LPARAM lParam, LRESULT &result) Z7_override;
   virtual LRESULT OnMessage(UINT message, WPARAM wParam, LPARAM lParam) Z7_override;
