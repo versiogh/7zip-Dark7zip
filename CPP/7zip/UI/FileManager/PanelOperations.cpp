@@ -893,6 +893,7 @@ static void FsFind(CFsFindContext &ctx, const UString &rel, unsigned depth)
       {
         ctx.Names.Add(name);
         ctx.RelFolders.Add(rel);
+        ctx.ArcRels.Add(UString()); // keep result indices aligned when archive search is combined with disk search
       }
       ::LeaveCriticalSection(&ctx.CS);
     }
