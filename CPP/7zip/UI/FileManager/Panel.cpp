@@ -1461,7 +1461,7 @@ void CPanel::EasyExtractFiles(const UStringVector &paths)
         const UString archiveName = GetSubFolderNameForExtract2(GetEasyExtractFileName(paths[i]));
         for (unsigned j = 0; j < destination.Len(); ++j)
           if (destination[j] == L'*') folder += archiveName;
-          else folder.Add_Char(destination[j]);
+          else folder += destination[j];
         NFile::NName::NormalizeDirPathPrefix(folder);
         OpenEasyExtractFolder(folder);
       }
