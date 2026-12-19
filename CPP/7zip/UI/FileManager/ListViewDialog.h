@@ -23,6 +23,7 @@ public:
   UString Title;
   UString Column0Title;
   UString Column1Title;
+  HFONT CustomFont;
   
   bool SelectFirst;
   bool EnterIsOK;
@@ -38,6 +39,7 @@ public:
   INT_PTR Create(HWND wndParent = NULL) { return CModalDialog::Create(IDD_LISTVIEW, wndParent); }
 
   CListViewDialog():
+    CustomFont(NULL),
     SelectFirst(false),
     EnterIsOK(false),
     DeleteIsAllowed(false),
