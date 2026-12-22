@@ -154,13 +154,9 @@ BEGIN
     MENUITEM "Auto Refresh",                IDM_VIEW_AUTO_REFRESH
     MY_MENUITEM_SEPARATOR
     MENUITEM "Always on Top",                IDM_VIEW_ALWAYS_ON_TOP
-    POPUP "Parent Folder Navigation Strip" MY_MENUITEM_ID(0)
-    BEGIN
-      MENUITEM "Show Parent Folder Strip", IDM_VIEW_PARENT_FOLDER_STRIP
-      MY_MENUITEM_SEPARATOR
-      MENUITEM "Navigate on 1 Click", IDM_VIEW_PARENT_FOLDER_CLICK_1
-      MENUITEM "Navigate on 2 Clicks", IDM_VIEW_PARENT_FOLDER_CLICK_2
-    END
+    MENUITEM "Parent Folder Navigation Strip", IDM_VIEW_PARENT_FOLDER_STRIP
+    MENUITEM "Parent Folder: 1 Click", IDM_VIEW_PARENT_FOLDER_CLICK_1
+    MENUITEM "Parent Folder: 2 Clicks", IDM_VIEW_PARENT_FOLDER_CLICK_2
 
     // MENUITEM "Show NTFS streams",           IDM_VIEW_SHOW_STREAMS
     // MENUITEM "Show deleted files",          IDM_VIEW_SHOW_DELETED
