@@ -268,6 +268,24 @@ static void MyChangeMenu(HMENU menuLoc, unsigned menuID, unsigned level, unsigne
 }
 #endif
 
+static HMENU FindMenuContainingCommand(HMENU menu, UINT commandID)
+{
+  const int count = ::GetMenuItemCount(menu);
+  for (int i = 0; i < count; ++i)
+  {
+    if (::GetMenuItemID(menu, i) == commandID)
+      return menu;
+    HMENU subMenu = ::GetSubMenu(menu, i);
+    if (subMenu)
+    {
+      HMENU found = FindMenuContainingCommand(subMenu, commandID);
+      if (found)
+        return found;
+    }
+  }
+  return NULL;
+}
+
 static CMenu g_FileMenu;
 
 static struct CFileMenuDestroyer
@@ -441,10 +459,24 @@ void OnMenuActivating(HWND /* hWnd */, HMENU hMenu, int position)
     menu.CheckItemByID(IDM_VIEW_TOOLBARS_ICON_DARK7ZIP, g_App.ToolbarIconStyle == 5);
     menu.CheckItemByID(IDM_VIEW_AUTO_REFRESH, g_App.Get_AutoRefresh_Mode());
     menu.CheckItemByID(IDM_VIEW_ALWAYS_ON_TOP, g_App.AlwaysOnTop);
-    menu.CheckItemByID(IDM_VIEW_PARENT_FOLDER_STRIP, g_App.ParentFolderStripEnabled);
-    menu.CheckRadioItem(IDM_VIEW_PARENT_FOLDER_CLICK_1, IDM_VIEW_PARENT_FOLDER_CLICK_2,
-        g_App.ParentFolderClickCount == 1 ? IDM_VIEW_PARENT_FOLDER_CLICK_1 : IDM_VIEW_PARENT_FOLDER_CLICK_2,
-        MF_BYCOMMAND);
+    HMENU parentFolderMenu = FindMenuContainingCommand(hMenu, IDM_VIEW_PARENT_FOLDER_STRIP);
+    if (parentFolderMenu)
+    {
+      ::CheckMenuItem(parentFolderMenu, IDM_VIEW_PARENT_FOLDER_STRIP,
+          MF_BYCOMMAND | (g_App.ParentFolderStripEnabled ? MF_CHECKED : MF_UNCHECKED));
+      if (g_App.ParentFolderStripEnabled)
+      {
+        ::CheckMenuRadioItem(parentFolderMenu, IDM_VIEW_PARENT_FOLDER_CLICK_1,
+            IDM_VIEW_PARENT_FOLDER_CLICK_2,
+            g_App.ParentFolderClickCount == 1 ? IDM_VIEW_PARENT_FOLDER_CLICK_1 : IDM_VIEW_PARENT_FOLDER_CLICK_2,
+            MF_BYCOMMAND);
+      }
+      else
+      {
+        ::CheckMenuItem(parentFolderMenu, IDM_VIEW_PARENT_FOLDER_CLICK_1, MF_BYCOMMAND | MF_UNCHECKED);
+        ::CheckMenuItem(parentFolderMenu, IDM_VIEW_PARENT_FOLDER_CLICK_2, MF_BYCOMMAND | MF_UNCHECKED);
+      }
+    }
     // menu.CheckItemByID(IDM_VIEW_SHOW_STREAMS, g_App.Get_ShowNtfsStrems_Mode());
     // menu.CheckItemByID(IDM_VIEW_SHOW_DELETED, g_App.ShowDeletedFiles);
 
@@ -902,8 +934,16 @@ bool OnMenuCommand(HWND hWnd, unsigned id)
     case IDM_VIEW_AUTO_REFRESH:   g_App.Change_AutoRefresh_Mode(); break;
     case IDM_VIEW_ALWAYS_ON_TOP:  g_App.SetAlwaysOnTop(!g_App.AlwaysOnTop); break;
     case IDM_VIEW_PARENT_FOLDER_STRIP: g_App.SetParentFolderStripEnabled(!g_App.ParentFolderStripEnabled); break;
-    case IDM_VIEW_PARENT_FOLDER_CLICK_1: g_App.SetParentFolderClickCount(1); break;
-    case IDM_VIEW_PARENT_FOLDER_CLICK_2: g_App.SetParentFolderClickCount(2); break;
+    case IDM_VIEW_PARENT_FOLDER_CLICK_1:
+      g_App.SetParentFolderClickCount(1);
+      if (!g_App.ParentFolderStripEnabled)
+        g_App.SetParentFolderStripEnabled(true);
+      break;
+    case IDM_VIEW_PARENT_FOLDER_CLICK_2:
+      g_App.SetParentFolderClickCount(2);
+      if (!g_App.ParentFolderStripEnabled)
+        g_App.SetParentFolderStripEnabled(true);
+      break;
 
     // case IDM_VIEW_SHOW_STREAMS:     g_App.Change_ShowNtfsStrems_Mode(); break;
     /*
