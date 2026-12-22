@@ -999,8 +999,11 @@ void CPanel::UpdateTwoPanelsButtonToolTip(bool dualPane)
 {
   if (!::IsWindow(_twoPanelsToolTip) || !::IsWindow(_twoPanelsButton))
     return;
-  lstrcpynW(_twoPanelsToolTipText, dualPane ? L"Single Pane" : L"Dual Pane",
-      _countof(_twoPanelsToolTipText));
+  const bool isFrench = (g_LangID == L"fr");
+  const wchar_t *toolTip = isFrench
+      ? (dualPane ? L"Panneau simple" : L"Double panneau")
+      : (dualPane ? L"Single Pane" : L"Dual Pane");
+  lstrcpynW(_twoPanelsToolTipText, toolTip, _countof(_twoPanelsToolTipText));
   TOOLINFOW toolInfo = {};
   toolInfo.cbSize = sizeof(toolInfo);
   toolInfo.hwnd = (HWND)*this;
