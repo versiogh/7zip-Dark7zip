@@ -347,7 +347,8 @@ static const CButtonInfo g_StandardButtons[] =
   { IDM_COPY_TO,    IDB_COPY,   IDB_COPY2,   IDS_BUTTON_COPY },
   { IDM_MOVE_TO,    IDB_MOVE,   IDB_MOVE2,   IDS_BUTTON_MOVE },
   { IDM_DELETE,     IDB_DELETE, IDB_DELETE2, IDS_BUTTON_DELETE } ,
-  { IDM_PROPERTIES, IDB_INFO,   IDB_INFO2,   IDS_BUTTON_INFO }
+  { IDM_PROPERTIES, IDB_INFO,   IDB_INFO2,   IDS_BUTTON_INFO },
+  { IDM_VIEW_TWO_PANELS, IDB_VIEW_TWO_PANELS, IDB_VIEW_TWO_PANELS2, IDS_BUTTON_TWO_PANELS }
 };
 
 static const CButtonInfo g_ArchiveButtons[] =
@@ -387,7 +388,9 @@ static void AddButton(
   but.iBitmap = 0;
   but.idCommand = butInfo.CommandID;
   but.fsState = TBSTATE_ENABLED;
-  but.fsStyle = TBSTYLE_BUTTON;
+  but.fsStyle = (butInfo.CommandID == IDM_VIEW_TWO_PANELS) ? TBSTYLE_CHECK : TBSTYLE_BUTTON;
+  if (butInfo.CommandID == IDM_VIEW_TWO_PANELS && g_App.NumPanels == 2)
+    but.fsState |= TBSTATE_CHECKED;
   but.dwData = 0;
 
   UString s = butInfo.GetText();
@@ -395,7 +398,7 @@ static void AddButton(
   if (showText)
     but.iString = (INT_PTR)(LPCWSTR)s;
 
-  if (iconStyle != 0)
+  if (iconStyle != 0 && butInfo.CommandID != IDM_VIEW_TWO_PANELS)
   {
     const int imageIndex = GetToolbarStyleImageIndex(butInfo.CommandID, iconStyle);
     but.iBitmap = imageIndex >= 0 ? imageIndex : 0;
@@ -553,6 +556,9 @@ HRESULT CApp::SwitchOnOffOnePanel()
     Panels[1 - LastFocusedPanel].Enable(false);
     Panels[1 - LastFocusedPanel].Show(SW_HIDE);
   }
+  if (_toolBar.IsWindow())
+    _toolBar.SendMsg(TB_CHECKBUTTON, IDM_VIEW_TWO_PANELS,
+        MAKELONG(NumPanels == 2, 0));
   MoveSubWindows();
   return S_OK;
 }
