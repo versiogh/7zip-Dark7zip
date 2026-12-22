@@ -113,6 +113,8 @@ BEGIN
   END
   POPUP "&View" MY_MENUITEM_ID(IDM_VIEW)
   BEGIN
+    MENUITEM "Always on Top",                IDM_VIEW_ALWAYS_ON_TOP
+    MY_MENUITEM_SEPARATOR
     MENUITEM "Lar&ge Icons\tCtrl+1",        IDM_VIEW_LARGE_ICONS
     MENUITEM "S&mall Icons\tCtrl+2",        IDM_VIEW_SMALL_ICONS
     MENUITEM "&List\tCtrl+3",               IDM_VIEW_LIST
@@ -153,7 +155,6 @@ BEGIN
     MENUITEM "&Refresh\tCtrl+R",            IDM_VIEW_REFRESH
     MENUITEM "Auto Refresh",                IDM_VIEW_AUTO_REFRESH
     MY_MENUITEM_SEPARATOR
-    MENUITEM "Always on Top",                IDM_VIEW_ALWAYS_ON_TOP
     POPUP "Parent Folder Navigation Strip"
     BEGIN
       MENUITEM "Enable Parent Folder Navigation Strip", IDM_VIEW_PARENT_FOLDER_STRIP
