@@ -286,6 +286,13 @@ for %%A in (
   "%FM%\%PLATFORM%\7zFM.exe"
   "%GUI%\%PLATFORM%\7zG.exe"
 ) do xcopy "%%~A" "%DEST%" /Y >nul
+rem Install the French language pack beside the executable and in standalone output.
+if exist "Lang\\*.txt" (
+  if not exist "%FM%\\%PLATFORM%\\Lang\\" mkdir "%FM%\\%PLATFORM%\\Lang"
+  if not exist "%DEST%\\Lang\\" mkdir "%DEST%\\Lang"
+  xcopy "Lang\\*.txt" "%FM%\\%PLATFORM%\\Lang\\" /Y >nul
+  xcopy "Lang\\*.txt" "%DEST%\\Lang\\" /Y >nul
+)
 rem Keep an existing local INI customization; otherwise install the repository default.
 if exist "tmp\7zDark.local.ini" (
   copy /Y "tmp\7zDark.local.ini" "%FM%\%PLATFORM%\7zDark.ini" >nul
