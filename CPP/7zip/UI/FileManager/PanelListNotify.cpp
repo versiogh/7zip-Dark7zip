@@ -162,12 +162,12 @@ LRESULT CPanel::SetItemText(LVITEMW &item)
   if ((item.mask & LVIF_IMAGE) != 0)
   {
     bool defined = false;
-    CComPtr<IFolderGetSystemIconIndex> folderGetSystemIconIndex;
-    _folder.QueryInterface(&folderGetSystemIconIndex);
-    if (folderGetSystemIconIndex)
+    CMyComPtr<IFolderGetSystemIconIndex> folderGetSystemIconIndex;
+    if (_folder.QueryInterface(&folderGetSystemIconIndex) == S_OK)
     {
-      folderGetSystemIconIndex->GetSystemIconIndex(realIndex, &item.iImage);
-      defined = (item.iImage > 0);
+      if (folderGetSystemIconIndex->GetSystemIconIndex(realIndex, &item.iImage) == S_OK &&
+          item.iImage >= 0)
+        defined = true;
     }
     if (!defined)
     {
@@ -176,12 +176,9 @@ LRESULT CPanel::SetItemText(LVITEMW &item)
       UINT32 attrib = 0;
       if (prop.vt == VT_UI4)
         attrib = prop.ulVal;
-      else if (IsItemFolder(realIndex))
+      else if (IsItem_Folder(realIndex))
         attrib |= FILE_ATTRIBUTE_DIRECTORY;
-      if (_currentFolderPrefix.IsEmpty())
-        throw 1;
-      else
-        item.iImage = _extToIconMap.GetIconIndex(attrib, GetSystemString(GetItemName(realIndex)));
+      item.iImage = g_Ext_to_Icon_Map.GetIconIndex(attrib, GetSystemString(GetItemName(realIndex)));
     }
   }
 
