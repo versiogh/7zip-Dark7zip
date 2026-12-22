@@ -51,6 +51,8 @@
 
 const int kParentFolderID = 100;
 
+static const PROPID kpidCompressionRate = 0x7FFF0001;
+
 const unsigned kParentIndex = (unsigned)(int)-1;
 const UInt32 kParentIndex_UInt32 = (UInt32)(Int32)kParentIndex;
 
