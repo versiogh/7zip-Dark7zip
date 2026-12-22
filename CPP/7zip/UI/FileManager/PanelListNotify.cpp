@@ -159,34 +159,31 @@ LRESULT CPanel::SetItemText(LVITEMW &item)
 
   // g_Num_SetItemText++;
 
-  /*
   if ((item.mask & LVIF_IMAGE) != 0)
   {
-    bool defined  = false;
+    bool defined = false;
     CComPtr<IFolderGetSystemIconIndex> folderGetSystemIconIndex;
     _folder.QueryInterface(&folderGetSystemIconIndex);
     if (folderGetSystemIconIndex)
     {
-      folderGetSystemIconIndex->GetSystemIconIndex(index, &item.iImage);
-      defined = (item.iImage > 0);
+      if (folderGetSystemIconIndex->GetSystemIconIndex(realIndex, &item.iImage) == S_OK)
+        defined = (item.iImage >= 0);
     }
     if (!defined)
     {
       NCOM::CPropVariant prop;
-      _folder->GetProperty(index, kpidAttrib, &prop);
+      _folder->GetProperty(realIndex, kpidAttrib, &prop);
       UINT32 attrib = 0;
       if (prop.vt == VT_UI4)
         attrib = prop.ulVal;
-      else if (IsItemFolder(index))
+      else if (IsItemFolder(realIndex))
         attrib |= FILE_ATTRIBUTE_DIRECTORY;
       if (_currentFolderPrefix.IsEmpty())
-        throw 1;
+        item.iImage = _extToIconMap.GetIconIndex(attrib, GetSystemString(GetItemName(realIndex)));
       else
-        item.iImage = _extToIconMap.GetIconIndex(attrib, GetSystemString(GetItemName(index)));
+        item.iImage = _extToIconMap.GetIconIndex(attrib, GetSystemString(GetItemName(realIndex)));
     }
-    // item.iImage = 1;
   }
-  */
 
   if ((item.mask & LVIF_TEXT) == 0)
     return 0;
