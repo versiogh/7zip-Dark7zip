@@ -236,6 +236,8 @@ IDB_INFO2      BITMAP  "../../../../DarkMode/7zRes/Icons/Info2.bmp"
 
 IDB_VIEW_PARENTFOLDER  BITMAP "../../../../DarkMode/7zRes/Icons/ViewParentFolder.bmp"
 #endif
+IDB_VIEW_TWO_PANELS  BITMAP "../../../../DarkMode/7zRes/Icons/ViewTwoPanels.bmp"
+IDB_VIEW_TWO_PANELS2 BITMAP "../../../../DarkMode/7zRes/Icons/ViewTwoPanels2.bmp"
 
 // Modern toolbar icon strips adapted from saturn76-source/7zip-modern-ui.
 IDB_TOOLBAR_MODERN1_24 BITMAP "../../UI/FileManager/ToolbarModern1_24.bmp"
@@ -318,6 +320,7 @@ BEGIN
   IDS_BUTTON_MOVE    "Move"
   IDS_BUTTON_DELETE  "Delete"
   IDS_BUTTON_INFO    "Info"
+  IDS_BUTTON_TWO_PANELS "Panels"
 
   IDS_SPLITTING            "Splitting..."
   IDS_SPLIT_CONFIRM_TITLE  "Confirm Splitting"
