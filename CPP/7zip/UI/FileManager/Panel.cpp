@@ -53,7 +53,7 @@ static const UINT kTwoPanelsButtonOffset = 4;
 static const UINT kZoomOutButtonOffset = 5;
 static const UINT kZoomInButtonOffset = 6;
 static const int kTwoPanelsButtonWidth = 27;
-static const int kTwoPanelsButtonGap = 12;
+static const int kTwoPanelsButtonGap = 22;
 static const int kZoomButtonWidth = 27;
 static const int kZoomButtonGap = 2;
 static const int kZoomLevelWidth = 22;
@@ -934,6 +934,22 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
     HFONT statusFont = (HFONT)::SendMessage((HWND)_statusBar, WM_GETFONT, 0, 0);
     if (statusFont)
       ::SendMessage(_twoPanelsButton, WM_SETFONT, (WPARAM)statusFont, FALSE);
+
+    _twoPanelsToolTip = ::CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, NULL,
+        WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX,
+        CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
+        (HWND)*this, NULL, g_hInstance, NULL);
+    if (::IsWindow(_twoPanelsToolTip))
+    {
+      TOOLINFOW toolInfo = {};
+      toolInfo.cbSize = sizeof(toolInfo);
+      toolInfo.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
+      toolInfo.hwnd = (HWND)*this;
+      toolInfo.uId = (UINT_PTR)_twoPanelsButton;
+      toolInfo.lpszText = _twoPanelsToolTipText;
+      ::SendMessageW(_twoPanelsToolTip, TTM_ADDTOOLW, 0, (LPARAM)&toolInfo);
+      UpdateTwoPanelsButtonToolTip(g_App.NumPanels > 1);
+    }
   }
   _zoomOutButton = ::CreateWindowExW(0, L"BUTTON", L"-",
       WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_CLIPSIBLINGS | BS_PUSHBUTTON,
@@ -970,8 +986,27 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
 
 void CPanel::OnDestroy()
 {
+  if (::IsWindow(_twoPanelsToolTip))
+  {
+    ::DestroyWindow(_twoPanelsToolTip);
+    _twoPanelsToolTip = NULL;
+  }
   SaveListViewInfo();
   CWindow2::OnDestroy();
+}
+
+void CPanel::UpdateTwoPanelsButtonToolTip(bool dualPane)
+{
+  if (!::IsWindow(_twoPanelsToolTip) || !::IsWindow(_twoPanelsButton))
+    return;
+  lstrcpynW(_twoPanelsToolTipText, dualPane ? L"Dual Pane" : L"Single Pane",
+      _countof(_twoPanelsToolTipText));
+  TOOLINFOW toolInfo = {};
+  toolInfo.cbSize = sizeof(toolInfo);
+  toolInfo.hwnd = (HWND)*this;
+  toolInfo.uId = (UINT_PTR)_twoPanelsButton;
+  toolInfo.lpszText = _twoPanelsToolTipText;
+  ::SendMessageW(_twoPanelsToolTip, TTM_UPDATETIPTEXTW, 0, (LPARAM)&toolInfo);
 }
 
 void CPanel::SetParentFolderStripEnabled(bool enabled)
