@@ -1421,12 +1421,32 @@ void CPanel::ShowColumnsContextMenu(int x, int y)
   FOR_VECTOR (i, _columns)
   {
     const CPropColumn &prop = _columns[i];
-    UINT flags =  MF_STRING;
+    // The synthetic compression-rate column is inserted into the menu
+    // immediately after Packed Size, without changing its internal index.
+    if (prop.ID == kpidCompressionRate)
+      continue;
+
+    UINT flags = MF_STRING;
     if (prop.IsVisible)
       flags |= MF_CHECKED;
     if (i == 0)
       flags |= MF_GRAYED;
     menu.AppendItem(flags, kCommandStart + i, prop.Name);
+
+    if (prop.ID == kpidPackSize)
+    {
+      FOR_VECTOR (j, _columns)
+      {
+        const CPropColumn &extraProp = _columns[j];
+        if (extraProp.ID != kpidCompressionRate)
+          continue;
+        UINT extraFlags = MF_STRING;
+        if (extraProp.IsVisible)
+          extraFlags |= MF_CHECKED;
+        menu.AppendItem(extraFlags, kCommandStart + j, extraProp.Name);
+        break;
+      }
+    }
   }
   
   const int menuResult = menu.Track(TPM_LEFTALIGN | TPM_RETURNCMD | TPM_NONOTIFY, x, y, _listView);
