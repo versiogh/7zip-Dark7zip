@@ -369,6 +369,22 @@ LRESULT CPanel::SetItemText(LVITEMW &item)
   // const NFind::CFileInfo &aFileInfo = m_Files[index];
 
   NCOM::CPropVariant prop;
+  if (propID == kpidCompressionRate)
+  {
+    NCOM::CPropVariant sizeProp, packedProp;
+    UInt64 size = 0, packedSize = 0;
+    if (_folder->GetProperty(realIndex, kpidSize, &sizeProp) != S_OK ||
+        _folder->GetProperty(realIndex, kpidPackSize, &packedProp) != S_OK ||
+        !ConvertPropVariantToUInt64(sizeProp, size) ||
+        !ConvertPropVariantToUInt64(packedProp, packedSize) || size == 0)
+      MyStringCopy(text, L"\u2014");
+    else
+    {
+      const double rate = (100.0 * ((double)size - (double)packedSize)) / (double)size;
+      swprintf(text, item.cchTextMax, L"%.1f%%", rate);
+    }
+    return 0;
+  }
   /*
   bool needRead = true;
   if (propID == kpidSize)
