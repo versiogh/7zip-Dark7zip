@@ -204,7 +204,13 @@ static void MyChangeMenu(HMENU menuLoc, unsigned menuID, unsigned level, unsigne
           MyChangeMenu(item.hSubMenu, langID, level + 1, i);
         if (langID == 0)
           continue;
-        LangString_OnlyFromLangFile(langID, newString);
+
+        // Dark7zip menu labels that are not part of the upstream 7-Zip language pack.
+        const bool isFrench = (g_LangID == L"fr");
+        if (isFrench && item.StringValue == L"Parent Folder Navigation Strip")
+          newString = L"Bouton Parent";
+        else
+          LangString_OnlyFromLangFile(langID, newString);
         if (newString.IsEmpty())
           continue;
       }
@@ -221,7 +227,25 @@ static void MyChangeMenu(HMENU menuLoc, unsigned menuID, unsigned level, unsigne
         if (langID == 0)
           continue;
 
-        if (langID == IDM_OPEN_INSIDE_ONE ||
+        const bool isFrench = (g_LangID == L"fr");
+        if (isFrench)
+        {
+          switch (item.wID)
+          {
+            case IDM_VIEW_ALWAYS_ON_TOP: newString = L"Toujours au premier plan"; break;
+            case IDM_VIEW_PARENT_FOLDER_STRIP: newString = L"Activer le bouton Parent"; break;
+            case IDM_VIEW_PARENT_FOLDER_CLICK_1: newString = L"1 clic"; break;
+            case IDM_VIEW_PARENT_FOLDER_CLICK_2: newString = L"2 clics"; break;
+            case IDM_VIEW_TOOLBARS_ICON_CLASSIC: newString = L"Icônes classiques"; break;
+            case IDM_VIEW_TOOLBARS_ICON_MODERN1: newString = L"Icônes modernes 1"; break;
+            case IDM_VIEW_TOOLBARS_ICON_MODERN2: newString = L"Icônes modernes 2"; break;
+            case IDM_VIEW_TOOLBARS_ICON_MODERN3: newString = L"Icônes modernes 3"; break;
+            case IDM_VIEW_TOOLBARS_ICON_MODERN4: newString = L"Icônes modernes 4"; break;
+            case IDM_VIEW_TOOLBARS_ICON_DARK7ZIP: newString = L"Icônes Dark7zip"; break;
+          }
+        }
+
+        if (newString.IsEmpty() && (langID == IDM_OPEN_INSIDE_ONE ||
             langID == IDM_OPEN_INSIDE_PARSER)
         {
           LangString_OnlyFromLangFile(IDM_OPEN_INSIDE, newString);
@@ -233,7 +257,7 @@ static void MyChangeMenu(HMENU menuLoc, unsigned menuID, unsigned level, unsigne
             newString.DeleteFrom(tabPos);
           newString += (langID == IDM_OPEN_INSIDE_ONE ? " *" : " #");
         }
-        else if (langID == IDM_BENCHMARK2)
+        else if (newString.IsEmpty() && langID == IDM_BENCHMARK2)
         {
           LangString_OnlyFromLangFile(IDM_BENCHMARK, newString);
           if (newString.IsEmpty())
@@ -244,7 +268,7 @@ static void MyChangeMenu(HMENU menuLoc, unsigned menuID, unsigned level, unsigne
             newString.DeleteFrom(tabPos);
           newString += " 2";
         }
-        else
+        else if (newString.IsEmpty())
         {
           LangString_OnlyFromLangFile(langID, newString);
         }
