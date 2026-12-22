@@ -553,6 +553,8 @@ HRESULT CApp::SwitchOnOffOnePanel()
     Panels[1 - LastFocusedPanel].Enable(false);
     Panels[1 - LastFocusedPanel].Show(SW_HIDE);
   }
+  for (unsigned i = 0; i < kNumPanelsMax; i++)
+    Panels[i].UpdateTwoPanelsButtonToolTip(NumPanels > 1);
   MoveSubWindows();
   return S_OK;
 }
