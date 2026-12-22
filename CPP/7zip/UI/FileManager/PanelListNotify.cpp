@@ -2,6 +2,8 @@
 
 #include "StdAfx.h"
 
+#include <cwchar>
+
 #include "resource.h"
 
 #include "../../../Common/IntToString.h"
@@ -381,7 +383,7 @@ LRESULT CPanel::SetItemText(LVITEMW &item)
     else
     {
       const double rate = (100.0 * ((double)size - (double)packedSize)) / (double)size;
-      swprintf(text, item.cchTextMax, L"%.1f%%", rate);
+      std::swprintf(text, (size_t)item.cchTextMax, L"%.1f%%", rate);
     }
     return 0;
   }
