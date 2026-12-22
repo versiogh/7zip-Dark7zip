@@ -385,6 +385,8 @@ private:
   bool _listZoomFontsInitialized;
   UInt32 _listZoomPercent;
   HWND _twoPanelsButton = NULL;
+  HWND _twoPanelsToolTip = NULL;
+  wchar_t _twoPanelsToolTipText[32] = L"Single Pane";
   HWND _zoomOutButton = NULL;
   HWND _zoomLevelLabel = NULL;
   HWND _zoomInButton = NULL;
@@ -923,6 +925,7 @@ public:
 
   void SetListViewMode(UInt32 index);
   void SetListZoom(UInt32 zoom);
+  void UpdateTwoPanelsButtonToolTip(bool dualPane);
   void ClearListZoomFonts();
   UInt32 GetListViewMode() const { return _listViewMode; }
   PROPID GetSortID() const { return _sortID; }
