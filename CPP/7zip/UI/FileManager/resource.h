@@ -19,6 +19,8 @@
 #define IDB_MOVE2    154
 #define IDB_DELETE2  155
 #define IDB_INFO2    156
+#define IDB_VIEW_TWO_PANELS    844
+#define IDB_VIEW_TWO_PANELS2   845
 
 #ifdef DARKMODE_FLUENT_ICON
 #define IDB_VIEW_PARENTFOLDER    808
@@ -226,6 +228,7 @@
 #define IDS_BUTTON_MOVE                 7204
 #define IDS_BUTTON_DELETE               7205
 #define IDS_BUTTON_INFO                 7206
+#define IDS_BUTTON_TWO_PANELS           7207
 
 #define IDS_SPLITTING                   7303
 #define IDS_SPLIT_CONFIRM_TITLE         7304
