@@ -163,7 +163,7 @@ LRESULT CPanel::SetItemText(LVITEMW &item)
   {
     bool defined = false;
     CMyComPtr<IFolderGetSystemIconIndex> folderGetSystemIconIndex;
-    if (_folder.QueryInterface(&folderGetSystemIconIndex) == S_OK)
+    if (_folder.QueryInterface(IID_IFolderGetSystemIconIndex, &folderGetSystemIconIndex) == S_OK)
     {
       if (folderGetSystemIconIndex->GetSystemIconIndex(realIndex, &item.iImage) == S_OK &&
           item.iImage >= 0)
