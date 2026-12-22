@@ -183,7 +183,9 @@ HRESULT CPanel::InitColumns()
     CPropColumn prop;
     prop.Type = VT_BSTR;
     prop.ID = kpidCompressionRate;
-    prop.Name = L"Compression rate (%)";
+    prop.Name = (g_LangID == L"fr")
+        ? L"Taux de compression (%)"
+        : L"Compression rate (%)";
     prop.Order = -1;
     prop.IsVisible = false;
     prop.Width = 125;
