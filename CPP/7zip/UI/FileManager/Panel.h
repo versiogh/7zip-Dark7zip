@@ -384,6 +384,7 @@ private:
   HFONT _headerZoomFont;
   bool _listZoomFontsInitialized;
   UInt32 _listZoomPercent;
+  HWND _twoPanelsButton = NULL;
   HWND _zoomOutButton = NULL;
   HWND _zoomLevelLabel = NULL;
   HWND _zoomInButton = NULL;
