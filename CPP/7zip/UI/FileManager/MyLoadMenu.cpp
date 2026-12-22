@@ -246,7 +246,7 @@ static void MyChangeMenu(HMENU menuLoc, unsigned menuID, unsigned level, unsigne
         }
 
         if (newString.IsEmpty() && (langID == IDM_OPEN_INSIDE_ONE ||
-            langID == IDM_OPEN_INSIDE_PARSER)
+            langID == IDM_OPEN_INSIDE_PARSER))
         {
           LangString_OnlyFromLangFile(IDM_OPEN_INSIDE, newString);
           if (newString.IsEmpty())
