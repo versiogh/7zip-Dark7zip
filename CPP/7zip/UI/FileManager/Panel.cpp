@@ -574,6 +574,8 @@ static ParentFolderStripColors GetParentFolderStripColors(HWND listView)
 
 static constexpr wchar_t kParentFolderStripHotProperty[] =
     L"Dark7zipParentFolderStripHot";
+static constexpr wchar_t kParentFolderStripIgnoreNextUpProperty[] =
+    L"Dark7zipParentFolderStripIgnoreNextUp";
 
 static bool IsParentFolderStripHot(HWND hWnd)
 {
@@ -588,6 +590,11 @@ static LRESULT CALLBACK ParentFolderStripSubclass(
   switch (uMsg)
   {
     case WM_LBUTTONUP:
+      if (::GetPropW(hWnd, kParentFolderStripIgnoreNextUpProperty))
+      {
+        ::RemovePropW(hWnd, kParentFolderStripIgnoreNextUpProperty);
+        return 0;
+      }
       if (panel && g_App.ParentFolderClickCount == 1)
       {
         panel->OpenParentFolder();
@@ -595,6 +602,13 @@ static LRESULT CALLBACK ParentFolderStripSubclass(
       }
       break;
     case WM_LBUTTONDBLCLK:
+      if (panel && g_App.ParentFolderClickCount == 1)
+      {
+        // The first button-up already navigated; suppress the second button-up
+        // so a double-click cannot navigate up two levels in one-click mode.
+        ::SetPropW(hWnd, kParentFolderStripIgnoreNextUpProperty, reinterpret_cast<HANDLE>(1));
+        return 0;
+      }
       if (panel && g_App.ParentFolderClickCount == 2)
       {
         panel->OpenParentFolder();
