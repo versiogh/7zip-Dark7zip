@@ -116,6 +116,8 @@
 #define IDM_VIEW_TOOLBARS_ICON_DARK7ZIP      763
 // Keep this outside the dynamically generated timestamp command ID range (761-765).
 #define IDM_VIEW_PARENT_FOLDER_STRIP           780
+#define IDM_VIEW_PARENT_FOLDER_CLICK_1         781
+#define IDM_VIEW_PARENT_FOLDER_CLICK_2         782
 
 #define IDB_TOOLBAR_MODERN1_24              320
 #define IDB_TOOLBAR_MODERN1_48              321

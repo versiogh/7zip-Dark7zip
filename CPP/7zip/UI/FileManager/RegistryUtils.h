@@ -26,6 +26,8 @@ bool ReadAlwaysOnTop();
 void SaveAlwaysOnTop(bool enabled);
 bool ReadParentFolderStrip();
 void SaveParentFolderStrip(bool enabled);
+unsigned ReadParentFolderClickCount();
+void SaveParentFolderClickCount(unsigned count);
 
 struct CFmSettings
 {

@@ -587,8 +587,15 @@ static LRESULT CALLBACK ParentFolderStripSubclass(
   CPanel *panel = reinterpret_cast<CPanel *>(dwRefData);
   switch (uMsg)
   {
+    case WM_LBUTTONUP:
+      if (panel && g_App.ParentFolderClickCount == 1)
+      {
+        panel->OpenParentFolder();
+        return 0;
+      }
+      break;
     case WM_LBUTTONDBLCLK:
-      if (panel)
+      if (panel && g_App.ParentFolderClickCount == 2)
       {
         panel->OpenParentFolder();
         return 0;

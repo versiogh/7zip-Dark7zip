@@ -442,6 +442,9 @@ void OnMenuActivating(HWND /* hWnd */, HMENU hMenu, int position)
     menu.CheckItemByID(IDM_VIEW_AUTO_REFRESH, g_App.Get_AutoRefresh_Mode());
     menu.CheckItemByID(IDM_VIEW_ALWAYS_ON_TOP, g_App.AlwaysOnTop);
     menu.CheckItemByID(IDM_VIEW_PARENT_FOLDER_STRIP, g_App.ParentFolderStripEnabled);
+    menu.CheckRadioItem(IDM_VIEW_PARENT_FOLDER_CLICK_1, IDM_VIEW_PARENT_FOLDER_CLICK_2,
+        g_App.ParentFolderClickCount == 1 ? IDM_VIEW_PARENT_FOLDER_CLICK_1 : IDM_VIEW_PARENT_FOLDER_CLICK_2,
+        MF_BYCOMMAND);
     // menu.CheckItemByID(IDM_VIEW_SHOW_STREAMS, g_App.Get_ShowNtfsStrems_Mode());
     // menu.CheckItemByID(IDM_VIEW_SHOW_DELETED, g_App.ShowDeletedFiles);
 
@@ -899,6 +902,8 @@ bool OnMenuCommand(HWND hWnd, unsigned id)
     case IDM_VIEW_AUTO_REFRESH:   g_App.Change_AutoRefresh_Mode(); break;
     case IDM_VIEW_ALWAYS_ON_TOP:  g_App.SetAlwaysOnTop(!g_App.AlwaysOnTop); break;
     case IDM_VIEW_PARENT_FOLDER_STRIP: g_App.SetParentFolderStripEnabled(!g_App.ParentFolderStripEnabled); break;
+    case IDM_VIEW_PARENT_FOLDER_CLICK_1: g_App.SetParentFolderClickCount(1); break;
+    case IDM_VIEW_PARENT_FOLDER_CLICK_2: g_App.SetParentFolderClickCount(2); break;
 
     // case IDM_VIEW_SHOW_STREAMS:     g_App.Change_ShowNtfsStrems_Mode(); break;
     /*

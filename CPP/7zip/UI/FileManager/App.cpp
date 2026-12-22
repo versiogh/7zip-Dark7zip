@@ -155,6 +155,14 @@ void CApp::SetParentFolderStripEnabled(bool enabled)
       Panels[i].SetParentFolderStripEnabled(enabled);
 }
 
+void CApp::SetParentFolderClickCount(unsigned count)
+{
+  if (count != 1 && count != 2)
+    return;
+  ParentFolderClickCount = count;
+  SaveParentFolderClickCount(count);
+}
+
 void CApp::SetListZoom(UInt32 zoom)
 {
   SaveListZoom(zoom);

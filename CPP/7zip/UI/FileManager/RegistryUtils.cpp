@@ -146,6 +146,24 @@ void SaveParentFolderStrip(bool enabled)
     key.SetValue(TEXT("ParentFolderStrip"), enabled);
 }
 
+unsigned ReadParentFolderClickCount()
+{
+  CKey key;
+  UInt32 count = 2;
+  if (key.Open(HKEY_CURRENT_USER, kCU_FMPath, KEY_READ) == ERROR_SUCCESS)
+    key.GetValue_UInt32_IfOk(TEXT("ParentFolderClickCount"), count);
+  return count == 1 ? 1 : 2;
+}
+
+void SaveParentFolderClickCount(unsigned count)
+{
+  if (count != 1 && count != 2)
+    return;
+  CKey key;
+  if (key.Create(HKEY_CURRENT_USER, kCU_FMPath) == ERROR_SUCCESS)
+    key.SetValue(TEXT("ParentFolderClickCount"), (UInt32)count);
+}
+
 static void Save7ZipOption(LPCTSTR value, bool enabled)
 {
   CKey key;
