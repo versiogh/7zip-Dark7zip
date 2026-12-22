@@ -49,8 +49,11 @@ extern bool g_IsNT;
 
 static const UINT_PTR kTimerID = 1;
 static const UINT kTimerElapse = 1000;
+static const UINT kTwoPanelsButtonOffset = 4;
 static const UINT kZoomOutButtonOffset = 5;
 static const UINT kZoomInButtonOffset = 6;
+static const int kTwoPanelsButtonWidth = 27;
+static const int kTwoPanelsButtonGap = 12;
 static const int kZoomButtonWidth = 27;
 static const int kZoomButtonGap = 2;
 static const int kZoomLevelWidth = 22;
@@ -922,6 +925,16 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
   const int sizes[] = {220, 320, 420, -60, -1};
   _statusBar.SetParts(5, sizes);
 
+  _twoPanelsButton = ::CreateWindowExW(0, L"BUTTON", L"|",
+      WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_CLIPSIBLINGS | BS_PUSHBUTTON,
+      0, 0, kTwoPanelsButtonWidth, 20, (HWND)*this,
+      (HMENU)(UINT_PTR)(_baseID + kTwoPanelsButtonOffset), g_hInstance, NULL);
+  if (::IsWindow(_twoPanelsButton))
+  {
+    HFONT statusFont = (HFONT)::SendMessage((HWND)_statusBar, WM_GETFONT, 0, 0);
+    if (statusFont)
+      ::SendMessage(_twoPanelsButton, WM_SETFONT, (WPARAM)statusFont, FALSE);
+  }
   _zoomOutButton = ::CreateWindowExW(0, L"BUTTON", L"-",
       WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_CLIPSIBLINGS | BS_PUSHBUTTON,
       0, 0, kZoomButtonWidth, 20, (HWND)*this,
@@ -1029,6 +1042,14 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
   const int buttonY = statusBarY + (kStatusBarSize - buttonHeight) / 2;
   const int buttonsWidth = 2 * kZoomButtonWidth + 2 * kZoomButtonGap + kZoomLevelWidth;
   const int buttonsX = MyMax(xSize - buttonsWidth - 2, 0);
+  const int twoPanelsX = MyMax(buttonsX - kTwoPanelsButtonGap - kTwoPanelsButtonWidth, 0);
+  if (::IsWindow(_twoPanelsButton))
+  {
+    ::MoveWindow(_twoPanelsButton, twoPanelsX, buttonY,
+        kTwoPanelsButtonWidth, buttonHeight, TRUE);
+    ::SetWindowPos(_twoPanelsButton, HWND_TOP, 0, 0, 0, 0,
+        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+  }
   if (::IsWindow(_zoomOutButton))
   {
     ::MoveWindow(_zoomOutButton, buttonsX, buttonY, kZoomButtonWidth, buttonHeight, TRUE);
@@ -1056,6 +1077,9 @@ void CPanel::ChangeWindowSize(int xSize, int ySize)
   // over the buttons during startup and after restoring the window.
   if (::IsWindow((HWND)_statusBar))
     ::RedrawWindow((HWND)_statusBar, NULL, NULL,
+        RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW);
+  if (::IsWindow(_twoPanelsButton))
+    ::RedrawWindow(_twoPanelsButton, NULL, NULL,
         RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW);
   if (::IsWindow(_zoomOutButton))
     ::RedrawWindow(_zoomOutButton, NULL, NULL,
@@ -1157,6 +1181,13 @@ bool CPanel::OnNotify(UINT /* controlID */, LPNMHDR header, LRESULT &result)
 
 bool CPanel::OnCommand(unsigned code, unsigned itemID, LPARAM lParam, LRESULT &result)
 {
+  if (code == BN_CLICKED && itemID == _baseID + kTwoPanelsButtonOffset)
+  {
+    g_App.SwitchOnOffOnePanel();
+    result = 0;
+    return true;
+  }
+
   if (code == BN_CLICKED
       && (itemID == _baseID + kZoomOutButtonOffset
           || itemID == _baseID + kZoomInButtonOffset))
