@@ -82,6 +82,12 @@ static DWORD_PTR My_SHGetFileInfoW(LPCWSTR pszPath, DWORD attrib, SHFILEINFOW *p
 DWORD_PTR Shell_GetFileInfo_SysIconIndex_for_Path_attrib_iconIndexRef(
     CFSTR path, DWORD attrib, int &iconIndex)
 {
+  // Use the real Shell icon for existing directories so desktop.ini/custom
+  // folder icons are honored. Keep USEFILEATTRIBUTES for synthetic paths and
+  // files, where querying the path itself is unnecessary or may fail.
+  const bool useFileAttributes =
+      !((attrib & FILE_ATTRIBUTE_DIRECTORY) &&
+        ::GetFileAttributesW(fs2us(path)) != INVALID_FILE_ATTRIBUTES);
 #ifndef _UNICODE
   if (!g_IsNT || !g_SHGetFileInfo_Init.f_SHGetFileInfoW)
   {
@@ -91,7 +97,7 @@ DWORD_PTR Shell_GetFileInfo_SysIconIndex_for_Path_attrib_iconIndexRef(
     const DWORD_PTR res = ::SHGetFileInfo(fs2fas(path),
         attrib ? attrib : FILE_ATTRIBUTE_ARCHIVE,
         &shFileInfo, sizeof(shFileInfo),
-        SHGFI_USEFILEATTRIBUTES | SHGFI_SYSICONINDEX);
+        (useFileAttributes ? SHGFI_USEFILEATTRIBUTES : 0) | SHGFI_SYSICONINDEX);
     iconIndex = shFileInfo.iIcon;
     return res;
   }
