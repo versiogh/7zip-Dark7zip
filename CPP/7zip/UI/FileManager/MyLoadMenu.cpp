@@ -232,6 +232,7 @@ static void MyChangeMenu(HMENU menuLoc, unsigned menuID, unsigned level, unsigne
         {
           switch (item.wID)
           {
+            case IDM_FIND_FILES: newString = L"Rechercher..."; break;
             case IDM_VIEW_ALWAYS_ON_TOP: newString = L"Toujours au premier plan"; break;
             case IDM_VIEW_PARENT_FOLDER_STRIP: newString = L"Activer le bouton Parent"; break;
             case IDM_VIEW_PARENT_FOLDER_CLICK_1: newString = L"1 clic"; break;
