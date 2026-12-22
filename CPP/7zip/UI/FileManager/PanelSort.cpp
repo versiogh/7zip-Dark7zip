@@ -101,6 +101,23 @@ static int CALLBACK CompareItems2(const LPARAM lParam1, const LPARAM lParam2,
   if (propID == kpidNoProperty)
     return MyCompare(lParam1, lParam2);
 
+  if (propID == kpidCompressionRate)
+  {
+    NCOM::CPropVariant s1, p1, s2, p2;
+    UInt64 size1 = 0, pack1 = 0, size2 = 0, pack2 = 0;
+    const bool valid1 = panel->_folder->GetProperty((UInt32)lParam1, kpidSize, &s1) == S_OK &&
+        panel->_folder->GetProperty((UInt32)lParam1, kpidPackSize, &p1) == S_OK &&
+        ConvertPropVariantToUInt64(s1, size1) && ConvertPropVariantToUInt64(p1, pack1) && size1 != 0;
+    const bool valid2 = panel->_folder->GetProperty((UInt32)lParam2, kpidSize, &s2) == S_OK &&
+        panel->_folder->GetProperty((UInt32)lParam2, kpidPackSize, &p2) == S_OK &&
+        ConvertPropVariantToUInt64(s2, size2) && ConvertPropVariantToUInt64(p2, pack2) && size2 != 0;
+    if (!valid1 || !valid2)
+      return valid1 ? 1 : (valid2 ? -1 : 0);
+    const double rate1 = (100.0 * ((double)size1 - (double)pack1)) / (double)size1;
+    const double rate2 = (100.0 * ((double)size2 - (double)pack2)) / (double)size2;
+    return rate1 < rate2 ? -1 : (rate1 > rate2 ? 1 : 0);
+  }
+
   if (isRawProp)
   {
     // Sha1, Checksum, NtSecurity, NtReparse
