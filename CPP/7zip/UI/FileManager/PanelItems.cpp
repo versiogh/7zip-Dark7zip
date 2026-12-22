@@ -127,6 +127,8 @@ HRESULT CPanel::InitColumns()
   _columns.Clear();
 
   const bool isFsFolder = IsFSFolder() || IsAltStreamsFolder();
+  bool hasSizeProp = false;
+  bool hasPackSizeProp = false;
 
   {
     UInt32 numProps;
@@ -147,6 +149,8 @@ HRESULT CPanel::InitColumns()
       }
       if (propID == kpidIsDir)
         continue;
+      if (propID == kpidSize) hasSizeProp = true;
+      if (propID == kpidPackSize) hasPackSizeProp = true;
       CPropColumn prop;
       prop.Type = varType;
       prop.ID = propID;
@@ -172,6 +176,19 @@ HRESULT CPanel::InitColumns()
       _columns.Add(prop);
     }
     */
+  }
+
+  if (!isFsFolder && hasSizeProp && hasPackSizeProp)
+  {
+    CPropColumn prop;
+    prop.Type = VT_BSTR;
+    prop.ID = kpidCompressionRate;
+    prop.Name = L"Compression rate (%)";
+    prop.Order = -1;
+    prop.IsVisible = false;
+    prop.Width = 125;
+    prop.IsRawProp = false;
+    _columns.Add(prop);
   }
 
   if (_folderRawProps)
