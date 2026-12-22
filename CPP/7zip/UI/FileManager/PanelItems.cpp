@@ -600,10 +600,10 @@ HRESULT CPanel::RefreshListCtrl(const CSelectedState &state)
   int cursorIndex = -1;
 
   CMyComPtr<IFolderGetSystemIconIndex> folderGetSystemIconIndex;
-#if 1 // 0 : for debug local icons loading
-  if (!Is_Slow_Icon_Folder() || _showRealFileIcons)
-    _folder.QueryInterface(IID_IFolderGetSystemIconIndex, &folderGetSystemIconIndex);
-#endif
+  // Query the system-icon provider even in file-system folders. We still avoid
+  // per-file shell lookups there by default, but folders need the real lookup
+  // to honor custom icons (for example, desktop.ini), as the path bar does.
+  _folder.QueryInterface(IID_IFolderGetSystemIconIndex, &folderGetSystemIconIndex);
 
   const bool isFSDrivesFolder = IsFSDrivesFolder();
   const bool isArcFolder = IsArcFolder();
@@ -802,13 +802,16 @@ HRESULT CPanel::RefreshListCtrl(const CSelectedState &state)
     bool defined = false;
     item.iImage = -1;
   
-    if (folderGetSystemIconIndex)
+    if (folderGetSystemIconIndex &&
+        (!Is_Slow_Icon_Folder() || _showRealFileIcons || IsItem_Folder(i)))
     {
       const HRESULT res = folderGetSystemIconIndex->GetSystemIconIndex(i, &item.iImage);
       if (res == S_OK)
       {
         // item.iImage = -1; // for debug
-        defined = (item.iImage > 0);
+        // Index 0 is normally bypassed for files, but remains a valid result
+        // for folders whose shell icon should match the path bar.
+        defined = (item.iImage > 0 || IsItem_Folder(i));
 #if 0 // 0: can be slower: 2 attempts for some paths.
       // 1: faster, but we can get default icon for some cases (where non default icon is possible)
 
