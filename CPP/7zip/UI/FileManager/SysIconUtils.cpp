@@ -110,7 +110,7 @@ DWORD_PTR Shell_GetFileInfo_SysIconIndex_for_Path_attrib_iconIndexRef(
     const DWORD_PTR res = ::My_SHGetFileInfoW(fs2us(path),
         attrib ? attrib : FILE_ATTRIBUTE_ARCHIVE,
         &shFileInfo, sizeof(shFileInfo),
-        SHGFI_USEFILEATTRIBUTES | SHGFI_SYSICONINDEX);
+        (useFileAttributes ? SHGFI_USEFILEATTRIBUTES : 0) | SHGFI_SYSICONINDEX);
     // (shFileInfo.iIcon == 0) returned for unknown extensions and files without extension
     iconIndex = shFileInfo.iIcon;
     // we use SHGFI_USEFILEATTRIBUTES, and
