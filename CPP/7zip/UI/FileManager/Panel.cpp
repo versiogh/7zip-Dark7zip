@@ -999,7 +999,7 @@ void CPanel::UpdateTwoPanelsButtonToolTip(bool dualPane)
 {
   if (!::IsWindow(_twoPanelsToolTip) || !::IsWindow(_twoPanelsButton))
     return;
-  lstrcpynW(_twoPanelsToolTipText, dualPane ? L"Dual Pane" : L"Single Pane",
+  lstrcpynW(_twoPanelsToolTipText, dualPane ? L"Single Pane" : L"Dual Pane",
       _countof(_twoPanelsToolTipText));
   TOOLINFOW toolInfo = {};
   toolInfo.cbSize = sizeof(toolInfo);
